@@ -99,6 +99,35 @@ let
       ];
     };
   };
+
+  qtctAppearance = {
+    icon_theme = "WhiteSur-dark";
+    standard_dialogs = "xdgdesktopportal";
+    style = "kvantum";
+    custom_palette = true;
+    color_scheme_path = toString qtct-style-colors;
+  };
+
+  qtctFonts = {
+    fixed = "\"DejaVuSansM Nerd Font Mono,12\"";
+    general = "\"DejaVu Sans,12\"";
+  };
+
+  kvantumTheme = "WhiteSur-opaqueDark";
+
+  # Private qt6ct for the KDE portal backend: same look as session qtct, but
+  # standard_dialogs=default so it does not sync-call the host portal at startup
+  # which results in a dead-lock until a timeout
+  portalKdeQt6ctConf = qtctFormat.generate "portal-kde-qt6ct.conf" {
+    Appearance = qtctAppearance // {
+      standard_dialogs = "default";
+    };
+    Fonts = qtctFonts;
+  };
+
+  portalKdeKvantumConf = qtctFormat.generate "portal-kde-kvantum.kvconfig" {
+    General.theme = kvantumTheme;
+  };
 in
 {
   home-manager.users.${username} = {
@@ -124,23 +153,27 @@ in
           whitesur-kde-opaque
         ];
         settings = {
-          General.theme = "WhiteSur-opaqueDark";
+          General.theme = kvantumTheme;
         };
       };
     }
     // (lib.genAttrs [ "qt5ctSettings" "qt6ctSettings" ] (_: {
-      Appearance = {
-        icon_theme = "WhiteSur-dark";
-        standard_dialogs = "xdgdesktopportal";
-        style = "kvantum";
-
-        custom_palette = true;
-        color_scheme_path = toString qtct-style-colors;
-      };
-      Fonts = {
-        fixed = "\"DejaVuSansM Nerd Font Mono,12\"";
-        general = "\"DejaVu Sans,12\"";
-      };
+      Appearance = qtctAppearance;
+      Fonts = qtctFonts;
     }));
+
+    xdg.configFile = {
+      "plasma-xdg-desktop-portal-kde/qt6ct/qt6ct.conf".source = portalKdeQt6ctConf;
+      "plasma-xdg-desktop-portal-kde/Kvantum/kvantum.kvconfig".source = portalKdeKvantumConf;
+
+      # Drop-in only (unit comes from the HM profile package). Replaces the old
+      # theming-clearing override at this path. Private qt6ct avoids the
+      # standard_dialogs=xdgdesktopportal ↔ host-portal startup deadlock.
+      "systemd/user/plasma-xdg-desktop-portal-kde.service.d/10-qt-no-portal.conf".text = ''
+        [Service]
+        Environment=QT_QPA_PLATFORMTHEME=qt6ct
+        Environment=XDG_CONFIG_HOME=%h/.config/plasma-xdg-desktop-portal-kde
+      '';
+    };
   };
 }
