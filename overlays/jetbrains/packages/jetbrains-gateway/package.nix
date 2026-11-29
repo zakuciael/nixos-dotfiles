@@ -14,16 +14,16 @@ let
   # update-script-start: urls
   urls = {
     x86_64-linux = {
-      url = "https://download.jetbrains.com/idea/gateway/JetBrainsGateway-2026.3.tar.gz";
-      hash = "sha256-RAs5Yd3/hbNlWJXjEKaRIAlhpGu2vC1xHZAxdzvforY=";
+      url = "https://download.jetbrains.com/idea/gateway/JetBrainsGateway-2026.3.0.1.tar.gz";
+      hash = "sha256-zj9CMbLVAbHTKhoU8xhPT1o2Io4YCHvDmVlK/ujsUNU=";
     };
     aarch64-linux = {
-      url = "https://download.jetbrains.com/idea/gateway/JetBrainsGateway-2026.3-aarch64.tar.gz";
-      hash = "sha256-hCP/a7HeSHqFNcY8dqkJBbhRx3IQalRakuWzvl66ArM=";
+      url = "https://download.jetbrains.com/idea/gateway/JetBrainsGateway-2026.3.0.1-aarch64.tar.gz";
+      hash = "sha256-sZL1trEOnE5b73hZH3Uc5dwagdo41yNozhrMOslANBs=";
     };
     aarch64-darwin = {
-      url = "https://download.jetbrains.com/idea/gateway/JetBrainsGateway-2026.3-aarch64.dmg";
-      hash = "sha256-hhPTakmE7/MtKvtWt45iL6fW3LjtEzMk47D+eIzsQWs=";
+      url = "https://download.jetbrains.com/idea/gateway/JetBrainsGateway-2026.3.0.1-aarch64.dmg";
+      hash = "sha256-Ms3TDRMOMjl33aH8xvNqB5cUZGak5A63VzcjmunVN6M=";
     };
   };
   # update-script-end: urls
@@ -38,8 +38,8 @@ jetbrains.mkJetBrainsProduct {
   productShort = "Gateway";
 
   # update-script-start: version
-  version = "2026.3";
-  buildNumber = "263.7307.184";
+  version = "2026.3.0.1";
+  buildNumber = "263.7307.337";
   # update-script-end: version
 
   src = fetchurl (urls.${system} or (throw "Unsupported system: ${system}"));

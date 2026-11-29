@@ -13,16 +13,16 @@ let
   # update-script-start: urls
   urls = {
     x86_64-linux = {
-      url = "https://download.jetbrains.com/datagrip/datagrip-2026.3.tar.gz";
-      hash = "sha256-79waVodYq0u7oss9H1K2OEmhDn3dLBNu2cJv0y+4BlA=";
+      url = "https://download.jetbrains.com/datagrip/datagrip-2026.3.0.1.tar.gz";
+      hash = "sha256-WLamC3kfTlm7J+yS7UsJgVpyxUhipFZ0m5Yzrmh5V7c=";
     };
     aarch64-linux = {
-      url = "https://download.jetbrains.com/datagrip/datagrip-2026.3-aarch64.tar.gz";
-      hash = "sha256-rVYrDdJlPxv6uRBMSVvAupESSWxe9PUnDMXyXntGBnM=";
+      url = "https://download.jetbrains.com/datagrip/datagrip-2026.3.0.1-aarch64.tar.gz";
+      hash = "sha256-grjwZ+luYH+QGJvAaJWQGkGVbUT8UNwC2ZlMTyhOtKc=";
     };
     aarch64-darwin = {
-      url = "https://download.jetbrains.com/datagrip/datagrip-2026.3-aarch64.dmg";
-      hash = "sha256-FyAee/hTE2ErpedkT4sik8D8lRN+LkQoeflImd+OxzU=";
+      url = "https://download.jetbrains.com/datagrip/datagrip-2026.3.0.1-aarch64.dmg";
+      hash = "sha256-pge/YltUumhGq9w7UCGnODEHB7sayk2V5q8YV+8NAvg=";
     };
   };
   # update-script-end: urls
@@ -36,8 +36,8 @@ jetbrains.mkJetBrainsProduct {
   product = "DataGrip";
 
   # update-script-start: version
-  version = "2026.3";
-  buildNumber = "263.7307.216";
+  version = "2026.3.0.1";
+  buildNumber = "263.7307.336";
   # update-script-end: version
 
   src = fetchurl (urls.${system} or (throw "Unsupported system: ${system}"));
