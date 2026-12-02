@@ -22,6 +22,94 @@ let
   layout = findLayoutConfig config ({ name, ... }: name == "main"); # Main monitor
   monitor = getLayoutMonitor layout "wayland";
 
+  # iw-only Frame adapter low-latency tweaks (MCS cap + A-MSDU/PS off).
+  # Stock rtw89 on Linux loses A-MPDUs at high HE-MCS; Valve's SteamOS helper does the same.
+  frameAdapterLowlat = pkgs.writeShellApplication {
+    name = "frame-adapter-lowlat";
+    runtimeInputs = with pkgs; [
+      coreutils
+      gawk
+      iw
+    ];
+    text = ''
+      # Usage: frame-adapter-lowlat on|off|status [iface]
+      set -euo pipefail
+      cmd=''${1:-status}
+      IF=''${2:-}
+      if [[ -z "$IF" ]]; then
+        IF=$(iw dev | awk '/Interface/{i=$2} /ssid frame_/{print i}' | head -1)
+      fi
+      IF=''${IF:-}
+      MAX_MCS=''${MAX_MCS:-4}
+
+      if [[ -z "$IF" && "$cmd" != "status" ]]; then
+        echo "frame-adapter-lowlat: no Frame adapter interface found" >&2
+        exit 1
+      fi
+
+      case "$cmd" in
+      on)
+        iw dev "$IF" set power_save off
+        iw dev "$IF" set tidconf tids 0xff amsdu off || true
+        iw dev "$IF" set bitrates he-mcs-5 1:0-"$MAX_MCS" 2:0-"$MAX_MCS" he-mcs-6 1:0-"$MAX_MCS" 2:0-"$MAX_MCS" \
+          || iw dev "$IF" set bitrates he-mcs-6 1:0-"$MAX_MCS" 2:0-"$MAX_MCS" \
+          || true
+        echo "applied Frame lowlat on $IF (MCS 0-$MAX_MCS, amsdu off, ps off)"
+        ;;
+      off)
+        iw dev "$IF" set power_save on || true
+        iw dev "$IF" set tidconf tids 0xff amsdu on || true
+        iw dev "$IF" set bitrates || true
+        echo "reset Frame lowlat on $IF"
+        ;;
+      status)
+        echo "IF=''${IF:-none}"
+        if [[ -n "''${IF:-}" ]]; then
+          iw dev "$IF" info 2>/dev/null | sed -n '1,12p' || true
+          iw dev "$IF" get power_save 2>/dev/null || true
+          iw dev "$IF" station dump 2>/dev/null | head -40 || true
+        fi
+        ;;
+      *)
+        echo "usage: frame-adapter-lowlat on|off|status [iface]" >&2
+        exit 1
+        ;;
+      esac
+    '';
+  };
+
+  # NetworkManager dispatcher: re-apply lowlat whenever the Frame dongle associates.
+  frameAdapterLowlatDispatcher = pkgs.writeShellScript "99-frame-adapter-lowlat" ''
+    set -eu
+    IFACE=''${1:-}
+    STATUS=''${2:-}
+    export PATH="${
+      lib.makeBinPath [
+        pkgs.coreutils
+        pkgs.gawk
+        pkgs.iw
+        pkgs.networkmanager
+        frameAdapterLowlat
+      ]
+    }:$PATH"
+
+    case "$STATUS" in
+    up|reapply|dhcp4-change|dhcp6-change) ;;
+    *) exit 0 ;;
+    esac
+
+    [[ -n "$IFACE" ]] || exit 0
+
+    SSID=$(iw dev "$IFACE" info 2>/dev/null | awk '/ssid/{print $2; exit}' || true)
+    CONN=$(nmcli -g GENERAL.CONNECTION device show "$IFACE" 2>/dev/null || true)
+
+    if [[ "$SSID" != frame_* && "$CONN" != *[Ss]team\ [Ff]rame* && "$CONN" != *frame_* ]]; then
+      exit 0
+    fi
+
+    frame-adapter-lowlat on "$IFACE" || true
+  '';
+
 in
 {
   options.modules.desktop.gaming.steam = {
@@ -180,20 +268,37 @@ in
 
     # SteamVR / Steam Frame — needs kernel ≥ 7.2 + redistributable firmware (hosts/*/hardware.nix).
     (mkIf cfg.vr.enable {
-      environment.systemPackages = with pkgs; [
-        iw # regdom / phy checks + Frame sideload / management tools
-        wayvr
-        frameloader
-        frame-control
+      environment.systemPackages = [
+        pkgs.iw # regdom / phy checks + Frame sideload / management tools
+        pkgs.wayvr
+        pkgs.frameloader
+        pkgs.frame-control
+        frameAdapterLowlat # manual: frame-adapter-lowlat on|off|status
       ];
 
       # Frame wireless adapter (RTL8852CU / 28de:2432, rtw89_8852cu); Steam drives it via NetworkManager.
       users.users.${username}.extraGroups = [ "networkmanager" ];
       hardware.wirelessRegulatoryDatabase = true; # installs regulatory.db; country is set below
-      networking.networkmanager.wifi.backend = "wpa_supplicant"; # iwd fails 6 GHz / hidden Frame SSID scans
+      networking.networkmanager = {
+        wifi.backend = "wpa_supplicant"; # iwd fails 6 GHz / hidden Frame SSID scans
+        dispatcherScripts = [
+          {
+            type = "basic";
+            source = frameAdapterLowlatDispatcher;
+          }
+        ];
+      };
+
       # World domain (00) disables 6 GHz; set a real country (PL) so 5945–6425 MHz is usable.
+      # disable_ps_mode: stock rtw89 power-save causes Frame adapter packet loss / stutter on Linux.
       boot.extraModprobeConfig = ''
         options cfg80211 ieee80211_regdom=PL
+        options rtw89_core disable_ps_mode=Y
+      '';
+
+      # Keep the Frame USB adapter fully powered (autosuspend causes stream hitches).
+      services.udev.extraRules = ''
+        ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="28de", ATTR{idProduct}=="2432", ATTR{power/control}="on", ATTR{power/autosuspend}="-1"
       '';
 
       # SteamVR async reprojection — patched amdgpu out-of-tree (pkgs/amdgpu-steam-vr).
