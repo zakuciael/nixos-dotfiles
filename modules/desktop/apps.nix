@@ -113,6 +113,7 @@ in
         upscaler # Upscale and enhance images
         megasync # Easy automated syncing between your computers and your MEGA Cloud Drive
         frameport # Port games to work with the Steam Frame
+        bs-manager # An all-in-one tool that lets you easly manage BeatSaber versions, maps, mods, and even more.
       ];
     };
   };

@@ -1,0 +1,51 @@
+--- a/src/main/services/steam.service.ts
++++ b/src/main/services/steam.service.ts
+@@ -13,7 +13,15 @@
+ const { list } = (execOnOs({ win32: () => require("regedit-rs") }, true) ?? {}) as typeof import("regedit-rs");
+ 
+ export class SteamService {
+-    private static readonly PROCESS_NAME: string = process.platform === "linux" ? "steam-runtime-launcher-service" : "steam.exe";
++    // Legacy SteamRT used steam-runtime-launcher-service; current clients use
++    // x86_64-linux-gnu-srt-launcher-service (substring: srt-launcher-service).
++    private static readonly LINUX_PROCESS_NAMES: string[] = [
++        "steam-runtime-launcher-service",
++        "srt-launcher-service",
++    ];
++    private static readonly PROCESS_NAME: string = process.platform === "linux"
++        ? SteamService.LINUX_PROCESS_NAMES[0]
++        : "steam.exe";
+ 
+     private static instance: SteamService;
+ 
+@@ -42,15 +50,29 @@
+     }
+ 
+     public async isSteamRunning(): Promise<boolean> {
+-        const steamProcessRunning = await isProcessRunning(SteamService.PROCESS_NAME);
+         if (process.platform === "linux") {
+-            return steamProcessRunning;
++            for (const name of SteamService.LINUX_PROCESS_NAMES) {
++                if (await isProcessRunning(name)) {
++                    return true;
++                }
++            }
++            return false;
+         }
++        const steamProcessRunning = await isProcessRunning(SteamService.PROCESS_NAME);
+         const activeUser = await this.getActiveUser().catch(err => log.error(err));
+         return steamProcessRunning && !!activeUser;
+     }
+ 
+     public async getSteamPid(): Promise<number> {
++        if (process.platform === "linux") {
++            for (const name of SteamService.LINUX_PROCESS_NAMES) {
++                const pid = await getProcessId(name);
++                if (pid) {
++                    return pid;
++                }
++            }
++            return null;
++        }
+         return getProcessId(SteamService.PROCESS_NAME);
+     }
+ 
