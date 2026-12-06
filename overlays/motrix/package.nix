@@ -20,7 +20,7 @@
 
 let
   pname = "motrix";
-  version = "2.4.8";
+  version = "2.5.2";
 
   # Upstream currently pins Electron 45.x; nixpkgs for this flake provides 44.x.
   # Match the AUR packaging approach and rebuild native modules against system Electron.
@@ -40,7 +40,7 @@ let
     owner = "agalwood";
     repo = "Motrix";
     tag = "v${version}";
-    hash = "sha256-xXY9agkZfOVFWBLr3AkP0zlPloxd659Vx7wljuuBIxQ=";
+    hash = "sha256-2+HjZqDOKqj7FOOWgAx014Zg55sFbjkrZYmHdVQMfck=";
   };
 
   # Pinned by scripts/engine.lock.json for this Motrix release.
@@ -123,7 +123,7 @@ stdenv.mkDerivation (finalAttrs: {
     inherit (finalAttrs) pname version src;
     inherit pnpm;
     fetcherVersion = 4;
-    hash = "sha256-rtt4h2jYPQSAt0ywjM6mEXoYTnixlZBPmTwDE4kbk3k=";
+    hash = "sha256-NQCwD6KDSolWPXOrwYz2mk/2uEyCUFY4WLsLPLY2SOE=";
   };
 
   nativeBuildInputs = [
