@@ -29,7 +29,7 @@
         aarch64-darwin = "darwin-arm64";
       };
 
-      version = "1.8.6";
+      version = "1.8.7";
 
       meta = {
         changelog = "https://graphite.dev/docs/cli-changelog";
@@ -69,9 +69,9 @@
         src = fetchurl {
           url = "https://registry.npmjs.org/@withgraphite/graphite-cli-${suffix}/-/graphite-cli-${suffix}-${version}.tgz";
           hash = selectSystem {
-            x86_64-linux = "sha256-YnG3iw35ZEyGbB9vGdcnj0qkvUfyLuaIEB5l09hkRck=";
-            aarch64-linux = "sha256-Z4yY26hXf8++TX5tJcqufsAULTn9oUL90d9tDZj5d/k=";
-            aarch64-darwin = "sha256-6eogi8fMOD5IgRyEdPRxdDa17WytB1JwTpKRzyyhQ2Q=";
+            x86_64-linux = "sha256-L8uu2P45xjex6WND/I+MAxbaY+esH9MgXL4QO0Alm3U=";
+            aarch64-linux = "sha256-FUjFiDoRQ6fpIet854Ob9WMpPwvfHvlYn4txoPH6igM=";
+            aarch64-darwin = "sha256-BSbXg5JvQe28rKkuAuwqUkZ2M69EL+2TS90YFF0kZHg=";
           };
         };
 
