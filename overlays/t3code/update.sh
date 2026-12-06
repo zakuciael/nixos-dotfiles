@@ -1,10 +1,11 @@
 #!/usr/bin/env nix-shell
-#!nix-shell -i bash -p curl jq nurl nix
+#!nix-shell -i bash -p curl jq nurl nix git gnused
 # shellcheck shell=bash
 set -euo pipefail
 
 ROOT="$(dirname "$(readlink -f "$0")")"
 NIX_DRV="$ROOT/default.nix"
+PATCHES_DIR="$ROOT/patches"
 REPO_ROOT="$(git -C "$ROOT" rev-parse --show-toplevel)"
 
 if [[ ! -f "$NIX_DRV" ]]; then
@@ -12,21 +13,21 @@ if [[ ! -f "$NIX_DRV" ]]; then
   exit 1
 fi
 
-old_version="$(grep -oP 'nightlyVersion = "\K[^"]+' "$NIX_DRV")"
+old_version="$(grep -oP '^\s+version = "\K[^"]+' "$NIX_DRV" | head -n1)"
 # Public GitHub API via curl — avoids requiring `gh` auth for the version check.
 version="$(
-  curl -fsSL https://api.github.com/repos/pingdotgg/t3code/releases \
-    | jq -r '[.[] | select(.prerelease == true and (.tag_name | contains("nightly")))][0].tag_name' \
+  curl -fsSL https://api.github.com/repos/pingdotgg/t3code/releases/latest \
+    | jq -r '.tag_name' \
     | sed 's/^v//'
 )"
 
 if [[ -z "$version" || "$version" == "null" ]]; then
-  echo "ERROR: could not determine latest t3code nightly version" >&2
+  echo "ERROR: could not determine latest t3code stable version" >&2
   exit 1
 fi
 
 has_placeholder_hash=0
-if grep -qE 'nightly(SrcHash|PnpmDepsHash|HyprlandCargoHash|KdeCargoHash) = "sha256-AAAA' "$NIX_DRV"; then
+if grep -qE '(srcHash|pnpmDepsHash|hyprlandCargoHash|kdeCargoHash|resourceMonitorCargoHash) = "sha256-AAAA' "$NIX_DRV"; then
   has_placeholder_hash=1
 fi
 
@@ -35,7 +36,7 @@ if [[ "${UPDATE_NIX_OLD_VERSION:-$old_version}" == "$version" && "$has_placehold
   exit 0
 fi
 
-echo "Updating t3code-nightly: ${old_version} -> ${version}"
+echo "Updating t3code: ${old_version} -> ${version}"
 
 src_hash="$(
   nurl --hash --expr "(import <nixpkgs> { }).fetchFromGitHub {
@@ -54,15 +55,101 @@ fake_hash="sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 
 # Use '|' delimiters so base64 '/' in SRI hashes cannot break sed.
 sed -i \
-  -e "s|nightlyVersion = \"${old_version}\"|nightlyVersion = \"${version}\"|" \
-  -e "s|nightlySrcHash = \"sha256-[^\"]*\"|nightlySrcHash = \"${src_hash}\"|" \
-  -e "s|nightlyPnpmDepsHash = \"sha256-[^\"]*\"|nightlyPnpmDepsHash = \"${fake_hash}\"|" \
-  -e "s|nightlyHyprlandCargoHash = \"sha256-[^\"]*\"|nightlyHyprlandCargoHash = \"${fake_hash}\"|" \
-  -e "s|nightlyKdeCargoHash = \"sha256-[^\"]*\"|nightlyKdeCargoHash = \"${fake_hash}\"|" \
+  -e "s|version = \"${old_version}\"|version = \"${version}\"|" \
+  -e "s|srcHash = \"sha256-[^\"]*\"|srcHash = \"${src_hash}\"|" \
+  -e "s|pnpmDepsHash = \"sha256-[^\"]*\"|pnpmDepsHash = \"${fake_hash}\"|" \
+  -e "s|hyprlandCargoHash = \"sha256-[^\"]*\"|hyprlandCargoHash = \"${fake_hash}\"|" \
+  -e "s|kdeCargoHash = \"sha256-[^\"]*\"|kdeCargoHash = \"${fake_hash}\"|" \
+  -e "s|resourceMonitorCargoHash = \"sha256-[^\"]*\"|resourceMonitorCargoHash = \"${fake_hash}\"|" \
   "$NIX_DRV"
 
+work_dir="$(mktemp -d)"
 build_log="$(mktemp)"
-trap 'rm -f "$build_log"' EXIT
+trap 'rm -rf "$work_dir"; rm -f "$build_log"' EXIT
+
+# Unpack the new source once so patches can be refreshed against it.
+echo "Refreshing patches against v${version}..."
+src_store="$(
+  nix-build --no-out-link -E "(import <nixpkgs> { }).fetchFromGitHub {
+    owner = \"pingdotgg\";
+    repo = \"t3code\";
+    tag = \"v${version}\";
+    hash = \"${src_hash}\";
+  }"
+)"
+
+refresh_patches() {
+  local src="$1"
+  local patch name status
+  local -a obsolete=()
+
+  shopt -s nullglob
+  for patch in "$PATCHES_DIR"/*.patch; do
+    name="$(basename "$patch")"
+    local trial="$work_dir/patch-$name"
+    rm -rf "$trial"
+    mkdir -p "$trial"
+    cp -a "$src/." "$trial/"
+    chmod -R u+w "$trial"
+
+    # Already present in upstream → drop the patch.
+    if patch -p1 -R --dry-run -d "$trial" <"$patch" >/dev/null 2>&1; then
+      echo "  obsolete (upstreamed): $name"
+      obsolete+=("$name")
+      continue
+    fi
+
+    # Clean apply → keep as-is.
+    if patch -p1 --dry-run -d "$trial" <"$patch" >/dev/null 2>&1; then
+      echo "  ok: $name"
+      continue
+    fi
+
+    # Context drifted → apply with fuzz and regenerate a clean patch.
+    rm -rf "$trial"
+    mkdir -p "$trial"
+    cp -a "$src/." "$trial/"
+    chmod -R u+w "$trial"
+    (
+      cd "$trial"
+      git init -q
+      git add -A
+      git -c user.email=t3code-update@local -c user.name=t3code-update commit -q -m base
+    )
+
+    if ! patch -p1 --fuzz=3 -d "$trial" <"$patch" >/dev/null 2>&1; then
+      echo "ERROR: patch $name no longer applies to v${version} (even with fuzz)" >&2
+      echo "       Rebase or remove it under $PATCHES_DIR" >&2
+      exit 1
+    fi
+
+    (
+      cd "$trial"
+      git add -A
+      git diff --cached --no-color >"$patch"
+    )
+    echo "  refreshed: $name"
+
+    # Confirm the regenerated patch applies cleanly.
+    rm -rf "$trial"
+    mkdir -p "$trial"
+    cp -a "$src/." "$trial/"
+    chmod -R u+w "$trial"
+    if ! patch -p1 --dry-run -d "$trial" <"$patch" >/dev/null 2>&1; then
+      echo "ERROR: regenerated patch $name still does not apply cleanly" >&2
+      exit 1
+    fi
+  done
+  shopt -u nullglob
+
+  for name in "${obsolete[@]+"${obsolete[@]}"}"; do
+    rm -f "$PATCHES_DIR/$name"
+    # Drop the patches list entry ("./patches/<name>" line) from default.nix.
+    sed -i "\|./patches/${name}|d" "$NIX_DRV"
+  done
+}
+
+refresh_patches "$src_store"
 
 prefetch_got_hash() {
   local attr="$1"
@@ -92,17 +179,21 @@ prefetch_got_hash() {
   printf '%s\n' "$got_hash"
 }
 
-pnpm_hash="$(prefetch_got_hash "t3code-nightly.unwrapped.pnpmDeps" "pnpmDeps")"
-sed -i "s|nightlyPnpmDepsHash = \"${fake_hash}\"|nightlyPnpmDepsHash = \"${pnpm_hash}\"|" "$NIX_DRV"
+pnpm_hash="$(prefetch_got_hash "t3code.unwrapped.pnpmDeps" "pnpmDeps")"
+sed -i "s|pnpmDepsHash = \"${fake_hash}\"|pnpmDepsHash = \"${pnpm_hash}\"|" "$NIX_DRV"
 
 hyprland_hash="$(prefetch_got_hash "t3-hyprland-snap-shot" "hyprland capture helper cargoHash")"
-sed -i "s|nightlyHyprlandCargoHash = \"${fake_hash}\"|nightlyHyprlandCargoHash = \"${hyprland_hash}\"|" "$NIX_DRV"
+sed -i "s|hyprlandCargoHash = \"${fake_hash}\"|hyprlandCargoHash = \"${hyprland_hash}\"|" "$NIX_DRV"
 
 kde_hash="$(prefetch_got_hash "t3-kde-snap-shot" "kde capture helper cargoHash")"
-sed -i "s|nightlyKdeCargoHash = \"${fake_hash}\"|nightlyKdeCargoHash = \"${kde_hash}\"|" "$NIX_DRV"
+sed -i "s|kdeCargoHash = \"${fake_hash}\"|kdeCargoHash = \"${kde_hash}\"|" "$NIX_DRV"
 
-echo "Updated t3code-nightly to ${version}"
-echo "  src hash:       ${src_hash}"
-echo "  pnpm hash:      ${pnpm_hash}"
-echo "  hyprland cargo: ${hyprland_hash}"
-echo "  kde cargo:      ${kde_hash}"
+resource_monitor_hash="$(prefetch_got_hash "t3code.resourceMonitor" "resource-monitor cargoHash")"
+sed -i "s|resourceMonitorCargoHash = \"${fake_hash}\"|resourceMonitorCargoHash = \"${resource_monitor_hash}\"|" "$NIX_DRV"
+
+echo "Updated t3code to ${version}"
+echo "  src hash:              ${src_hash}"
+echo "  pnpm hash:             ${pnpm_hash}"
+echo "  hyprland cargo:        ${hyprland_hash}"
+echo "  kde cargo:             ${kde_hash}"
+echo "  resource-monitor cargo: ${resource_monitor_hash}"

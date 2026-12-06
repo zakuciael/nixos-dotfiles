@@ -1,6 +1,92 @@
+diff --git a/packages/provider-cursor/src/server/adapter.ts b/packages/provider-cursor/src/server/adapter.ts
+index cdaf72e..f06f9ae 100644
+--- a/packages/provider-cursor/src/server/adapter.ts
++++ b/packages/provider-cursor/src/server/adapter.ts
+@@ -2955,7 +2955,10 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
+             }
+             if (cursorSkills === undefined) return rawText;
+             const skillsByName = cursorSkills;
+-            const text = rewriteCursorSkillMentions(rawText, new Set(skillsByName.keys()));
++            const text = rewriteCursorSkillMentions(
++              rawText,
++              new Map([...skillsByName.entries()].map(([name, skill]) => [name, skill.path])),
++            );
+             const invoked = yield* Effect.forEach(cursorSlashSkillNames(text), (name) => {
+               const skill = skillsByName.get(name);
+               return skill?.userInvocationOnly === true
+diff --git a/packages/provider-cursor/src/server/driver.ts b/packages/provider-cursor/src/server/driver.ts
+index 17cafe2..5644bcc 100644
+--- a/packages/provider-cursor/src/server/driver.ts
++++ b/packages/provider-cursor/src/server/driver.ts
+@@ -34,7 +34,7 @@ import {
+   makeProviderSnapshotSettingsSource,
+   type ProviderSnapshotSettings,
+ } from "@t3tools/provider-core/server/snapshotSettings";
+-import { probeCursorSkills } from "./skills.ts";
++import { discoverCursorSkills } from "./skills.ts";
+ import { makeCursorAuth } from "./auth.ts";
+ import * as CursorCredentialStore from "./credentialStore.ts";
+ import * as CursorAgentSdk from "./CursorAgentSdk.ts";
+@@ -335,18 +335,11 @@ export const CursorDriver: ProviderDriver<
+           ? snapshot.getSnapshot
+           : Effect.all([
+               snapshot.getSnapshot,
+-              probeCursorSkills(cwd, processEnv).pipe(
++              // Prefer discover over probe: a single unreadable root must not
++              // wipe the slash-menu skill list (Home Manager farms still work).
++              discoverCursorSkills(cwd, processEnv).pipe(
+                 Effect.provideService(FileSystem.FileSystem, fileSystem),
+                 Effect.provideService(Path.Path, path),
+-                Effect.mapError(
+-                  (cause) =>
+-                    new ProviderDriverError({
+-                      driver: DRIVER_KIND,
+-                      instanceId,
+-                      detail: `Failed to discover Grok Build skills for '${cwd}'`,
+-                      cause,
+-                    }),
+-                ),
+               ),
+             ]).pipe(Effect.map(([machineSnapshot, skills]) => ({ ...machineSnapshot, skills }))),
+       orchestrationAdapter,
+diff --git a/packages/provider-cursor/src/server/skills.test.ts b/packages/provider-cursor/src/server/skills.test.ts
+index fcf679b..fc7c5ea 100644
+--- a/packages/provider-cursor/src/server/skills.test.ts
++++ b/packages/provider-cursor/src/server/skills.test.ts
+@@ -169,10 +169,25 @@ describe("Cursor skills", () => {
+     expect(hasCursorSkillMention("use $Review_Pr:V2 here")).toBe(true);
+     expect(hasCursorSkillMention("please $review this")).toBe(true);
+     expect(
+-      rewriteCursorSkillMentions("use $review, keep $HOME and 5$review", new Set(["review"])),
++      rewriteCursorSkillMentions(
++        "use $review, keep $HOME and 5$review",
++        new Map([["review", "/skills/review/SKILL.md"]]),
++      ),
+     ).toBe("use $review, keep $HOME and 5$review");
+-    expect(rewriteCursorSkillMentions("please $review this", new Set(["review"]))).toBe(
+-      "please /review this",
++    expect(
++      rewriteCursorSkillMentions(
++        "please $review this",
++        new Map([["review", "/skills/review/SKILL.md"]]),
++      ),
++    ).toBe(
++      [
++        "please /review this",
++        "",
++        "<t3_cursor_skill_invocation>",
++        "The user invoked Cursor Agent Skill(s) by name. Use these resolved paths instead of looking the skills up:",
++        "- `/review`: Read `/skills/review/SKILL.md` immediately and follow it. Do not search the filesystem for this skill.",
++        "</t3_cursor_skill_invocation>",
++      ].join("\n"),
+     );
+   });
+ });
+diff --git a/packages/provider-cursor/src/server/skills.ts b/packages/provider-cursor/src/server/skills.ts
+index b050060..06cfee5 100644
 --- a/packages/provider-cursor/src/server/skills.ts
 +++ b/packages/provider-cursor/src/server/skills.ts
-@@ -298,12 +298,43 @@
+@@ -307,12 +307,43 @@ export function hasCursorSkillMention(prompt: string): boolean {
    return HAS_SKILL_MENTION_PATTERN.test(prompt);
  }
  
@@ -47,112 +133,3 @@
    );
  }
  
---- a/packages/provider-cursor/src/server/skills.test.ts
-+++ b/packages/provider-cursor/src/server/skills.test.ts
-@@ -309,18 +309,44 @@
-     expect(hasCursorSkillMention("use $Review_Pr:V2 here")).toBe(true);
-     expect(hasCursorSkillMention("please $review this")).toBe(true);
-     expect(
--      rewriteCursorSkillMentions("use $review, keep $HOME and 5$review", new Set(["review"])),
-+      rewriteCursorSkillMentions(
-+        "use $review, keep $HOME and 5$review",
-+        new Map([["review", "/skills/review/SKILL.md"]]),
-+      ),
-     ).toBe("use $review, keep $HOME and 5$review");
--    expect(rewriteCursorSkillMentions("please $review this", new Set(["review"]))).toBe(
--      "please /review this",
-+    expect(
-+      rewriteCursorSkillMentions(
-+        "please $review this",
-+        new Map([["review", "/skills/review/SKILL.md"]]),
-+      ),
-+    ).toBe(
-+      [
-+        "please /review this",
-+        "",
-+        "<t3_cursor_skill_invocation>",
-+        "The user invoked Cursor Agent Skill(s) by name. Use these resolved paths instead of looking the skills up:",
-+        "- `/review`: Read `/skills/review/SKILL.md` immediately and follow it. Do not search the filesystem for this skill.",
-+        "</t3_cursor_skill_invocation>",
-+      ].join("\n"),
-     );
-   });
-   it("detects and invokes digit-leading Cursor skills without rewriting money", () => {
--    const names = new Set(["2spec", "20k", "100M", "1e6"]);
-+    const skills = new Map(
-+      ["2spec", "20k", "100M", "1e6"].map((name) => [name, `/skills/${name}/SKILL.md`] as const),
-+    );
-     expect(hasCursorSkillMention("use $2spec here")).toBe(true);
-     expect(hasCursorSkillMention("use $2spec here")).toBe(true);
--    expect(rewriteCursorSkillMentions("use $2spec here", names)).toBe("use /2spec here");
--    expect(rewriteCursorSkillMentions("use $2spec here", new Set())).toBe("use $2spec here");
-+    expect(rewriteCursorSkillMentions("use $2spec here", skills)).toBe(
-+      [
-+        "use /2spec here",
-+        "",
-+        "<t3_cursor_skill_invocation>",
-+        "The user invoked Cursor Agent Skill(s) by name. Use these resolved paths instead of looking the skills up:",
-+        "- `/2spec`: Read `/skills/2spec/SKILL.md` immediately and follow it. Do not search the filesystem for this skill.",
-+        "</t3_cursor_skill_invocation>",
-+      ].join("\n"),
-+    );
-+    expect(rewriteCursorSkillMentions("use $2spec here", new Map())).toBe("use $2spec here");
-     for (const text of [
-       "pay $20 tomorrow",
-       "budget $20k here",
-@@ -328,7 +354,7 @@
-       "limit $1e6 here",
-     ]) {
-       expect(hasCursorSkillMention(text)).toBe(false);
--      expect(rewriteCursorSkillMentions(text, names)).toBe(text);
-+      expect(rewriteCursorSkillMentions(text, skills)).toBe(text);
-     }
-   });
- });
---- a/packages/provider-cursor/src/server/adapter.ts
-+++ b/packages/provider-cursor/src/server/adapter.ts
-@@ -2799,7 +2799,10 @@
-             }
-             if (cursorSkills === undefined) return rawText;
-             const skillsByName = cursorSkills;
--            const text = rewriteCursorSkillMentions(rawText, new Set(skillsByName.keys()));
-+            const text = rewriteCursorSkillMentions(
-+              rawText,
-+              new Map([...skillsByName.entries()].map(([name, skill]) => [name, skill.path])),
-+            );
-             const invoked = yield* Effect.forEach(cursorSlashSkillNames(text), (name) => {
-               const skill = skillsByName.get(name);
-               return skill?.userInvocationOnly === true
---- a/packages/provider-cursor/src/server/driver.ts
-+++ b/packages/provider-cursor/src/server/driver.ts
-@@ -34,7 +34,7 @@
-   makeProviderSnapshotSettingsSource,
-   type ProviderSnapshotSettings,
- } from "@t3tools/provider-core/server/snapshotSettings";
--import { probeCursorSkills } from "./skills.ts";
-+import { discoverCursorSkills } from "./skills.ts";
- import { makeCursorAuth } from "./auth.ts";
- import * as CursorCredentialStore from "./credentialStore.ts";
- import * as CursorAgentSdk from "./CursorAgentSdk.ts";
-@@ -306,18 +306,11 @@
-           ? snapshot.getSnapshot
-           : Effect.all([
-               snapshot.getSnapshot,
--              probeCursorSkills(cwd, processEnv).pipe(
-+              // Prefer discover over probe: a single unreadable root must not
-+              // wipe the slash-menu skill list (Home Manager farms still work).
-+              discoverCursorSkills(cwd, processEnv).pipe(
-                 Effect.provideService(FileSystem.FileSystem, fileSystem),
-                 Effect.provideService(Path.Path, path),
--                Effect.mapError(
--                  (cause) =>
--                    new ProviderDriverError({
--                      driver: DRIVER_KIND,
--                      instanceId,
--                      detail: `Failed to discover Cursor skills for '${cwd}'`,
--                      cause,
--                    }),
--                ),
-               ),
-             ]).pipe(Effect.map(([machineSnapshot, skills]) => ({ ...machineSnapshot, skills }))),
-       orchestrationAdapter,

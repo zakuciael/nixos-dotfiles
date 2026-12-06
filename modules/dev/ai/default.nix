@@ -180,7 +180,7 @@ in
         };
         t3code = {
           enable = true;
-          package = pkgs.t3code-nightly.override {
+          package = pkgs.t3code.override {
             enableClaude = true;
             enableCodex = true;
             enableCursor = true;
