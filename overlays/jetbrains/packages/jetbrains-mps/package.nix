@@ -13,16 +13,16 @@ let
   # update-script-start: urls
   urls = {
     x86_64-linux = {
-      url = "https://download.jetbrains.com/mps/2026.2/MPS-2026.2.tar.gz";
-      hash = "sha256-zgzyDheO/FoBS5Bm6ysvzlNKFkE4vz0a5eXRFyK/TPg=";
+      url = "https://download.jetbrains.com/mps/2026.2/MPS-2026.2.1.tar.gz";
+      hash = "sha256-EmfrJ+TeWTOMd6AiRx4paIApNUVpOeZ2K8oWBDow0nY=";
     };
     aarch64-linux = {
-      url = "https://download.jetbrains.com/mps/2026.2/MPS-2026.2.tar.gz";
-      hash = "sha256-zgzyDheO/FoBS5Bm6ysvzlNKFkE4vz0a5eXRFyK/TPg=";
+      url = "https://download.jetbrains.com/mps/2026.2/MPS-2026.2.1.tar.gz";
+      hash = "sha256-EmfrJ+TeWTOMd6AiRx4paIApNUVpOeZ2K8oWBDow0nY=";
     };
     aarch64-darwin = {
-      url = "https://download.jetbrains.com/mps/2026.2/MPS-2026.2-macos-aarch64.dmg";
-      hash = "sha256-O9Aa33zwTFHms0eKfxNwr331EQEu17h5AnVa0OKAbMU=";
+      url = "https://download.jetbrains.com/mps/2026.2/MPS-2026.2.1-macos-aarch64.dmg";
+      hash = "sha256-9CUsTSeMnI6O6gwPV/vkK41t5VmsKqowHAx9atU/oWA=";
     };
   };
   # update-script-end: urls
@@ -36,8 +36,8 @@ jetbrains.mkJetBrainsProduct {
   product = "MPS";
 
   # update-script-start: version
-  version = "2026.2";
-  buildNumber = "262.11879.701";
+  version = "2026.2.1";
+  buildNumber = "262.12573.776";
   # update-script-end: version
 
   src = fetchurl (urls.${system} or (throw "Unsupported system: ${system}"));
