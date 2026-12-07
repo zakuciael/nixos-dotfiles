@@ -56,7 +56,7 @@ in
           workspace = "${workspace.name} silent";
           no_initial_focus = true;
           suppress_event = "activate activatefocus";
-          match.class = "^(discord)$";
+          match.class = "^(discord)|(com\.discord\.libdiscord)$";
         }
       ];
     };
