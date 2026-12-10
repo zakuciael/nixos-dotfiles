@@ -1,100 +1,79 @@
 {
   lib,
   callPackage,
-  appimageTools,
-  fetchurl,
-  fetchFromGitHub,
-  nodejs_24,
+  buildFHSEnv,
   # Opt-in Sunbird client mod (plugins / unlocker). Also bypasses the access
   # gate, so the DiscordPhoenixPatcher gate patch is skipped when this is on.
   withSunbird ? false,
   # Access-gate unlock via Vendicated/DiscordPhoenixPatcher (no client mods).
   # Ignored when withSunbird is true.
   withAccessGatePatch ? true,
+  # Wrap the vendor binary in buildFHSEnv instead of autoPatchelf'ing it.
+  useFHSEnv ? false,
 }:
 
 let
-  applyAccessGatePatch = withAccessGatePatch && !withSunbird;
-
-  # Build id + AppImage name from https://sunbird.tools / dl.redeem.saarland.
-  buildId = "gd033504";
-  appImageName = "discord-phoenix-linux-x64.AppImage";
-  pname = "discord-phoenix";
-  # X-AppImage-Version from the upstream desktop entry, plus the mirror build id.
-  appVersion = "0.1.0.2498";
-  version = "${appVersion}-${buildId}";
-
-  src = fetchurl {
-    url = "https://dl.redeem.saarland/desktop/${buildId}/${appImageName}";
-    # Published on https://sunbird.tools/ next to the Linux x64 download link.
-    hash = "sha256-NAqMDCyykU265/LyRIrlhRvFadrGG+6Znak1jhG/dyQ=";
-  };
-
-  # Gate patch only — experiments are intentionally not enabled.
-  discordPhoenixPatcher = fetchFromGitHub {
-    owner = "Vendicated";
-    repo = "DiscordPhoenixPatcher";
-    rev = "d832927885590c29d9d800a48f1cbb631df428ac";
-    hash = "sha256-PZliEFn5HHtSTxA3m9dvXgJ24+jKVfTs97WKnpvyZVE=";
-  };
-
-  libphoenix = callPackage ./libphoenix.nix { };
-
-  # wrapType2 re-extracts from src and drops postExtract, so patch via a custom
-  # contents derivation and wrapAppImage (same pattern as pkgs/frame-control).
-  appimageContents = appimageTools.extract {
-    inherit pname version src;
-    postExtract = lib.optionalString applyAccessGatePatch ''
-      host="$out/usr/bin/discord-phoenix"
-      if [ ! -f "$host" ]; then
-        echo "discord-phoenix: expected $host inside the AppImage" >&2
-        exit 1
-      fi
-      chmod u+w "$host"
-      DISCORD_PHOENIX_PATCHER=${discordPhoenixPatcher} \
-        ${lib.getExe nodejs_24} --experimental-strip-types ${./apply-access-gate.mjs} "$host"
-    '';
-  };
-in
-appimageTools.wrapAppImage {
-  inherit pname version;
-  contents = appimageContents;
-
-  # Discord's helper exits after handing off to the main process; killing the
-  # FHS wrapper with it would take Discord down too.
-  dieWithParent = false;
-
-  # Sourced from /etc/profile inside the sandbox, so LD_PRELOAD is visible to
-  # the AppImage but stays out of the host environment.
-  profile = lib.optionalString withSunbird ''
-    export LD_PRELOAD="${libphoenix}/lib/libphoenix.so''${LD_PRELOAD:+:$LD_PRELOAD}"
-  '';
-
-  extraInstallCommands = ''
-    install -Dm644 ${appimageContents}/com.discord.libdiscord.desktop \
-      $out/share/applications/${pname}.desktop
-    if ! grep -q '^MimeType=' $out/share/applications/${pname}.desktop; then
-      echo 'MimeType=x-scheme-handler/discord;' >> $out/share/applications/${pname}.desktop
-    fi
-
-    cp -r ${appimageContents}/usr/share/icons $out/share/icons
-  '';
-
-  passthru = {
-    inherit buildId;
+  unwrapped = callPackage ./unwrapped.nix {
     inherit withSunbird withAccessGatePatch;
-    updateScript = ./update.sh;
-  }
-  // lib.optionalAttrs withSunbird { inherit libphoenix; }
-  // lib.optionalAttrs applyAccessGatePatch { inherit discordPhoenixPatcher; };
-
-  meta = {
-    description = "Discord's native Rust client";
-    homepage = "https://discord.com/";
-    # Discord client is proprietary; Sunbird is EUPL-1.2; DiscordPhoenixPatcher is ISC.
-    license = lib.licenses.unfree;
-    sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
-    mainProgram = pname;
-    platforms = [ "x86_64-linux" ];
+    forFHSEnv = useFHSEnv;
   };
-}
+
+  runtime = unwrapped.passthru.runtime;
+in
+assert lib.assertMsg (!useFHSEnv || lib.elem "x86_64-linux" unwrapped.meta.platforms) (
+  "discord-phoenix: useFHSEnv is only supported on ${lib.concatStringsSep ", " unwrapped.meta.platforms}"
+);
+
+if useFHSEnv then
+  buildFHSEnv {
+    inherit (unwrapped) pname version meta;
+
+    # Discord's helper exits after handing off to the main process; killing the
+    # FHS wrapper with it would take Discord down too.
+    dieWithParent = false;
+
+    # Match nixpkgs#599792 linux.nix FHS targetPkgs (+ tray/GIR/SSL extras).
+    targetPkgs =
+      pkgs:
+      runtime.linked
+      ++ runtime.dlopen
+      ++ runtime.gstPlugins
+      ++ runtime.gir
+      ++ runtime.tools
+      ++ [
+        pkgs.mesa
+        pkgs.cacert
+      ];
+
+    # Sourced from /etc/profile inside the sandbox.
+    profile = ''
+      export SSL_CERT_FILE=${runtime.sslCertFile}
+      export NIX_SSL_CERT_FILE=${runtime.sslCertFile}
+      export CURL_CA_BUNDLE=${runtime.sslCertFile}
+      export GI_TYPELIB_PATH=${runtime.giTypelibPath}''${GI_TYPELIB_PATH:+:$GI_TYPELIB_PATH}
+      ${lib.optionalString withSunbird ''
+        export LD_PRELOAD="${unwrapped.passthru.libphoenix}/lib/libphoenix.so''${LD_PRELOAD:+:$LD_PRELOAD}"
+      ''}
+    '';
+
+    runScript = "${unwrapped}/opt/discord-phoenix/bin/discord-phoenix";
+
+    extraInstallCommands = ''
+      mkdir -p "$out/share"
+      ln -s ${unwrapped}/share/applications "$out/share/applications"
+      ln -s ${unwrapped}/share/doc "$out/share/doc"
+      if [ -d ${unwrapped}/share/icons ]; then
+        ln -s ${unwrapped}/share/icons "$out/share/icons"
+      fi
+    '';
+
+    passthru = unwrapped.passthru // {
+      inherit unwrapped useFHSEnv;
+    };
+  }
+else
+  unwrapped.overrideAttrs (old: {
+    passthru = old.passthru // {
+      inherit unwrapped useFHSEnv;
+    };
+  })

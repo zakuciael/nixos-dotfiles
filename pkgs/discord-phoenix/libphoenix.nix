@@ -6,11 +6,18 @@
   fetchgit,
   pkg-config,
   sqlite,
+  patchelf,
+  # dlopen'd by phoenix_runtime_desktop::fetch::curl and related loaders.
+  curl,
+  fontconfig,
+  gst_all_1,
+  wayland,
+  libxcb,
 }:
 
 let
   # Discord Phoenix unlocker / plugin runtime (LD_PRELOAD on Linux).
-  # Keep in sync with update.sh / sunbird.tools loader releases.
+  # Keep in sync with update.py / Sunbird pins.
   version = "0.7.0-2026.12.06.1600-d399569";
 
   src = fetchFromGitHub {
@@ -33,6 +40,15 @@ let
     rev = builtins.elemAt sunhookSource 2;
     hash = sunhookHash;
   };
+
+  # Sonames libphoenix dlopens at runtime (not DT_NEEDED).
+  dlopenPath = lib.makeLibraryPath [
+    curl.out
+    fontconfig
+    gst_all_1.gstreamer
+    wayland
+    libxcb
+  ];
 in
 rustPlatform.buildRustPackage {
   pname = "libphoenix";
@@ -63,6 +79,7 @@ rustPlatform.buildRustPackage {
   nativeBuildInputs = [
     pkg-config
     clang
+    patchelf
   ];
   buildInputs = [ sqlite ];
 
@@ -79,6 +96,14 @@ rustPlatform.buildRustPackage {
     so="$(find target -name libphoenix.so -print -quit)"
     install -Dm755 "$so" $out/lib/libphoenix.so
     runHook postInstall
+  '';
+
+  # Must run after the default fixup patchelf, which otherwise drops paths for
+  # libraries that are only dlopen'd (curl, fontconfig, gstreamer, …).
+  postFixup = ''
+    old_rpath="$(patchelf --print-rpath "$out/lib/libphoenix.so" 2>/dev/null || true)"
+    patchelf --set-rpath "\$ORIGIN:${dlopenPath}''${old_rpath:+:$old_rpath}" \
+      "$out/lib/libphoenix.so"
   '';
 
   meta = {
