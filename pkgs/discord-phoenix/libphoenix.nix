@@ -18,13 +18,13 @@
 let
   # Discord Phoenix unlocker / plugin runtime (LD_PRELOAD on Linux).
   # Keep in sync with update.py / Sunbird pins.
-  version = "0.8.0-2026.12.10.0213-d4ea59d";
+  version = "0.8.1-2026.12.11.0617-b5f0262";
 
   src = fetchFromGitHub {
     owner = "sunbird-tools";
     repo = "sunbird";
-    rev = "d4ea59d6f6f4faaaaa09c49eb0a82a68ba77b913";
-    hash = "sha256-4G+lNdZbcyBSVTqZYVZR59xyRsfOA+SivIZrRrJnpDc=";
+    rev = "b5f0262ed5f441c47effb5fd3d708de061279451";
+    hash = "sha256-U2evp7s3++/5oZwHtyOZdFWWFk4yoARXh+q1hbvtTM0=";
   };
 
   # Take the sunhook URL and rev from Cargo.lock so the fetch matches the
