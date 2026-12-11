@@ -31,12 +31,12 @@ let
 
   pname = "discord-phoenix";
   # Version label from Sunbird's recommended pin (assets.sunbird.tools/discord.json).
-  version = "0.1.0.2498";
+  version = "2.0.100825";
 
   src = fetchurl {
     # Official Discord Phoenix distro (brotli-compressed tar), pinned by Sunbird.
-    url = "https://development.dl2.discordapp.net/distro/phoenix/development/linux/x64/2.0.1/full.distro";
-    hash = "sha256-HBLOjhvHxbapC8wt4s+F9R3gOUfHZTjxF+Q3zo+lI9c=";
+    url = "https://development.dl2.discordapp.net/distro/phoenix/development/linux/x64/2.0.100825/full.distro";
+    hash = "sha256-DXwvix5nLvluDtKT46Urf/IEvJfuE2pXh/3+V73aVAI=";
   };
 
   # Gate patch only — experiments are intentionally not enabled.
