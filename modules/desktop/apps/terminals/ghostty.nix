@@ -28,6 +28,7 @@ in
 
           # Other
           window-decoration = false;
+          async-backend = "epoll"; # Avoid io_uring idle waits showing up as host I/O pressure
         };
       };
     };
