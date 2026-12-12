@@ -8,7 +8,7 @@
 let
   inherit (lib) getExe mkIf;
   inherit (lib.my.utils) findLayoutConfig findLayoutWorkspace;
-  pkg = pkgs.discord-phoenix.override { withSunbird = true; };
+  pkg = pkgs.discord-phoenix;
   leftLayout = findLayoutConfig config ({ name, ... }: name == "left"); # Try and find left monitor
   # Left monitor or main if not found
   layout =
