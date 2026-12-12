@@ -85,6 +85,7 @@ Before `git add` / `git commit` / `git push`:
 3. If denied paths are already staged, unstage them before committing.
 4. Refuse `git push` only when **outgoing** commits introduce denied paths; do not block pushes merely because older history already contains them.
 5. If a denied path is **already tracked**, leave it alone unless the user explicitly asks to untrack (`git rm --cached`).
+6. Do not add agent attribution to commits or PRs: no `Co-authored-by` for agents, `Made-with` / `Generated-by` / similar footers, or other tooling credits. If a commit message already contains them, strip those lines before committing. Keep human co-authors.
 
 ### Explicit override
 

@@ -22,17 +22,6 @@ let
   # Used when `projectsDirectory` is unavailable so ~/.t3/projects stays writable.
   projectsFallbackDir = "/home/${username}/Projects";
 
-  # Cursor's agent harness injects Co-authored-by even when attribution is disabled
-  # in cli-config; strip it (and the Made-with trailer) in commit-msg.
-  stripCursorAttribution = pkgs.writeShellScript "git-commit-msg-strip-cursor-attribution" ''
-    set -euo pipefail
-    msg_file="$1"
-    ${pkgs.gnused}/bin/sed -i \
-      -e '/^Co-authored-by: Cursor <cursoragent@cursor\.com>$/d' \
-      -e '/^Made-with: Cursor$/d' \
-      "$msg_file"
-  '';
-
   linkT3Projects = pkgs.writeShellScript "link-t3-projects" ''
     set -euo pipefail
     projects=${lib.escapeShellArg cfg.projectsDirectory}
@@ -72,7 +61,7 @@ in
   config = mkIf cfg.enable {
     networking.firewall.allowedTCPPorts = [ 3773 ];
 
-    home-manager.users.${username} = {
+    home-manager.users.${username} = { config, ... }: {
       home = {
         packages = with pkgs; [
           opencode-desktop
@@ -127,13 +116,22 @@ in
 
       # Declarative `t3code://` handler so OAuth/Connect callbacks survive
       # home-manager mimeapps.list regeneration (runtime xdg-mime default does not).
-      xdg.mimeApps = {
-        defaultApplications = {
-          "x-scheme-handler/t3code" = [ "t3code.desktop" ];
+      xdg = {
+        mimeApps = {
+          defaultApplications = {
+            "x-scheme-handler/t3code" = [ "t3code.desktop" ];
+          };
+          associations.added = {
+            "x-scheme-handler/t3code" = [ "t3code.desktop" ];
+          };
         };
-        associations.added = {
-          "x-scheme-handler/t3code" = [ "t3code.desktop" ];
-        };
+
+        # Cursor's local SDK prefers $XDG_CONFIG_HOME/cursor/cli-config.json when
+        # XDG is set; programs.cursor-agent only merges into ~/.cursor. Generate
+        # the XDG file from the same settings the cursor-agent module uses.
+        configFile."cursor/cli-config.json".text = builtins.toJSON (
+          { version = 1; } // config.programs.cursor-agent.settings
+        );
       };
 
       programs = {
@@ -148,8 +146,6 @@ in
             };
           };
         };
-
-        git.hooks.commit-msg = stripCursorAttribution;
 
         opencode = {
           enable = true;
@@ -171,11 +167,9 @@ in
         cursor-agent = {
           enable = true;
           enableMcpIntegration = true;
-          settings = {
-            attribution = {
-              attributeCommitsToAgent = false;
-              attributePRsToAgent = false;
-            };
+          settings.attribution = {
+            attributeCommitsToAgent = false;
+            attributePRsToAgent = false;
           };
         };
         t3code = {
