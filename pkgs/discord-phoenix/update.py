@@ -2,14 +2,14 @@
 #! nix-shell -i python3 -p python3 nix
 """Refresh sources.json from Discord's official Phoenix manifests.
 
-Override the channel with CHANNEL=development|canary|ptb|stable (default: stable).
+Fetches every supported release channel into sources.json. Package builds pick
+one with the `channel` override (default: stable).
 """
 
 from __future__ import annotations
 
 import json
 import logging
-import os
 import re
 import subprocess
 import sys
@@ -24,7 +24,8 @@ ROOT = Path(__file__).resolve().parent
 SOURCES = ROOT / "sources.json"
 
 MANIFEST_URL = "https://updates.discord.com/distributions/phoenix/manifests/latest"
-CHANNELS = frozenset({"development", "canary", "ptb", "stable"})
+# Keep a stable order in sources.json.
+CHANNELS: tuple[str, ...] = ("stable", "ptb", "canary", "development")
 VERSION_RE = re.compile(r"^[0-9]+(\.[0-9]+)+$")
 SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 
@@ -110,7 +111,8 @@ def fetch_target(channel: str, system: str, platform: str, arch: str) -> dict[st
     required = manifest.get("required_modules") or []
     if required:
         LOG.error(
-            "%s: standalone host cannot supply required_modules=%s",
+            "%s/%s: standalone host cannot supply required_modules=%s",
+            channel,
             system,
             required,
         )
@@ -118,24 +120,25 @@ def fetch_target(channel: str, system: str, platform: str, arch: str) -> dict[st
 
     full = manifest.get("full")
     if not isinstance(full, dict):
-        LOG.error("%s: manifest is missing a `full` package entry", system)
+        LOG.error("%s/%s: manifest is missing a `full` package entry", channel, system)
         raise SystemExit(1)
 
     host_version = full.get("host_version")
     if not isinstance(host_version, list) or not host_version:
-        LOG.error("%s: invalid host_version=%r", system, host_version)
+        LOG.error("%s/%s: invalid host_version=%r", channel, system, host_version)
         raise SystemExit(1)
 
     version = ".".join(str(part) for part in host_version)
     if not VERSION_RE.fullmatch(version):
-        LOG.error("%s: refusing unexpected version %r", system, version)
+        LOG.error("%s/%s: refusing unexpected version %r", channel, system, version)
         raise SystemExit(1)
 
     package_url = full.get("url")
     expected = expected_full_url(channel, platform, arch, version)
     if package_url != expected:
         LOG.error(
-            "%s: refusing unexpected package URL\n  got:      %s\n  expected: %s",
+            "%s/%s: refusing unexpected package URL\n  got:      %s\n  expected: %s",
+            channel,
             system,
             package_url,
             expected,
@@ -144,12 +147,13 @@ def fetch_target(channel: str, system: str, platform: str, arch: str) -> dict[st
 
     sha256_hex = full.get("package_sha256")
     if not isinstance(sha256_hex, str) or not SHA256_HEX_RE.fullmatch(sha256_hex):
-        LOG.error("%s: invalid package_sha256=%r", system, sha256_hex)
+        LOG.error("%s/%s: invalid package_sha256=%r", channel, system, sha256_hex)
         raise SystemExit(1)
 
     package_size = full.get("package_size")
     LOG.info(
-        "%s: version=%s size=%s sha256=%s…",
+        "%s/%s: version=%s size=%s sha256=%s…",
+        channel,
         system,
         version,
         package_size,
@@ -178,35 +182,51 @@ def load_old_sources() -> dict:
     return data
 
 
+def old_version(old: dict, channel: str, system: str) -> str | None:
+    channel_pins = old.get(channel)
+    if not isinstance(channel_pins, dict):
+        return None
+    pin = channel_pins.get(system)
+    if not isinstance(pin, dict):
+        return None
+    version = pin.get("version")
+    return version if isinstance(version, str) else None
+
+
 def main() -> int:
     setup_logging()
-    channel = os.environ.get("CHANNEL", "stable")
-    LOG.info("Starting discord-phoenix update from %s (channel=%s)", ROOT, channel)
-
-    if channel not in CHANNELS:
-        LOG.error(
-            "Unknown CHANNEL=%r; use one of: %s",
-            channel,
-            ", ".join(sorted(CHANNELS)),
-        )
-        return 1
+    LOG.info(
+        "Starting discord-phoenix update from %s (channels=%s)",
+        ROOT,
+        ", ".join(CHANNELS),
+    )
 
     old = load_old_sources()
-    sources: dict[str, dict[str, str]] = {}
+    sources: dict[str, dict[str, dict[str, str]]] = {}
 
-    for system, platform, arch in TARGETS:
-        pin = fetch_target(channel, system, platform, arch)
-        old_version = (old.get(system) or {}).get("version")
-        if old_version == pin["version"]:
-            LOG.info("%s already at %s", system, pin["version"])
-        else:
-            LOG.info("%s: %s -> %s", system, old_version or "(none)", pin["version"])
-        sources[system] = pin
+    for channel in CHANNELS:
+        channel_sources: dict[str, dict[str, str]] = {}
+        for system, platform, arch in TARGETS:
+            pin = fetch_target(channel, system, platform, arch)
+            previous = old_version(old, channel, system)
+            if previous == pin["version"]:
+                LOG.info("%s/%s already at %s", channel, system, pin["version"])
+            else:
+                LOG.info(
+                    "%s/%s: %s -> %s",
+                    channel,
+                    system,
+                    previous or "(none)",
+                    pin["version"],
+                )
+            channel_sources[system] = pin
+        sources[channel] = channel_sources
 
     SOURCES.write_text(json.dumps(sources, indent=2) + "\n")
     LOG.info("Wrote %s", SOURCES)
-    for system, pin in sources.items():
-        LOG.info("%s => %s (%s)", system, pin["version"], pin["url"])
+    for channel, channel_sources in sources.items():
+        for system, pin in channel_sources.items():
+            LOG.info("%s/%s => %s (%s)", channel, system, pin["version"], pin["url"])
     return 0
 
 

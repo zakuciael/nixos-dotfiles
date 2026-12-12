@@ -3,12 +3,15 @@
   stdenv,
   callPackage,
   buildFHSEnv,
+  # Discord Phoenix release channel pinned in sources.json.
+  channel ? "stable",
   # Wrap the vendor binary in buildFHSEnv instead of autoPatchelf'ing it.
   useFHSEnv ? false,
 }:
 
 let
   unwrapped = callPackage ./unwrapped.nix {
+    inherit channel;
     forFHSEnv = useFHSEnv;
   };
 
@@ -27,17 +30,17 @@ if useFHSEnv then
     dieWithParent = false;
 
     targetPkgs =
-      pkgs:
+      fhsPkgs:
       let
-        runtime = pkgs.callPackage ./runtime.nix { };
+        fhsRuntime = fhsPkgs.callPackage ./runtime.nix { };
       in
-      runtime.linked
-      ++ runtime.dlopen
-      ++ runtime.gstPlugins
-      ++ runtime.tools
+      fhsRuntime.linked
+      ++ fhsRuntime.dlopen
+      ++ fhsRuntime.gstPlugins
+      ++ fhsRuntime.tools
       ++ [
-        pkgs.mesa
-        pkgs.cacert
+        fhsPkgs.mesa
+        fhsPkgs.cacert
       ];
 
     # Sourced from /etc/profile inside the sandbox.

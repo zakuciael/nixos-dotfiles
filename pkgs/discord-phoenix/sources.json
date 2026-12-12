@@ -1,7 +1,30 @@
 {
-  "x86_64-linux": {
-    "version": "2.0.101321",
-    "url": "https://stable.dl2.discordapp.net/distro/phoenix/stable/linux/x64/2.0.101321/full.distro",
-    "hash": "sha256-UMvHljG9H0JvAbd1MzwMLVeapOVlwifYu7X+OMYShXc="
+  "stable": {
+    "x86_64-linux": {
+      "version": "2.0.101321",
+      "url": "https://stable.dl2.discordapp.net/distro/phoenix/stable/linux/x64/2.0.101321/full.distro",
+      "hash": "sha256-UMvHljG9H0JvAbd1MzwMLVeapOVlwifYu7X+OMYShXc="
+    }
+  },
+  "ptb": {
+    "x86_64-linux": {
+      "version": "2.0.101505",
+      "url": "https://ptb.dl2.discordapp.net/distro/phoenix/ptb/linux/x64/2.0.101505/full.distro",
+      "hash": "sha256-AKiBEVRz+vTdVC6ztg/BotUcLyjk5Lx5df4V7yC8Co4="
+    }
+  },
+  "canary": {
+    "x86_64-linux": {
+      "version": "2.0.101555",
+      "url": "https://canary.dl2.discordapp.net/distro/phoenix/canary/linux/x64/2.0.101555/full.distro",
+      "hash": "sha256-BSO+erS23/UiWd7Oq+/Tgf/854PLLHPhzVALGQQTpsk="
+    }
+  },
+  "development": {
+    "x86_64-linux": {
+      "version": "2.0.101497",
+      "url": "https://development.dl2.discordapp.net/distro/phoenix/development/linux/x64/2.0.101497/full.distro",
+      "hash": "sha256-Eh3GjdHOOxEGz2QMD6GmAACh7ajHamnlWyVaWUVN7sQ="
+    }
   }
 }

@@ -13,6 +13,8 @@
   gobject-introspection,
   patchelf,
   mesa,
+  # Discord Phoenix release channel pinned in sources.json.
+  channel ? "stable",
   # When true, skip autoPatchelf / shell wrapping so buildFHSEnv can run the
   # vendor binary against an FHS lib tree instead.
   forFHSEnv ? false,
@@ -20,23 +22,32 @@
 
 let
   sources = lib.importJSON ./sources.json;
+  channels = builtins.attrNames sources;
   hostSystem = stdenv.hostPlatform.system;
+
+  channelSources =
+    sources.${channel} or (throw ''
+      discord-phoenix: unknown channel "${channel}"; expected one of: ${lib.concatStringsSep ", " channels}
+    '');
+
   source =
-    sources.${hostSystem} or (throw "discord-phoenix: unsupported system ${hostSystem}");
+    channelSources.${hostSystem}
+      or (throw "discord-phoenix: unsupported system ${hostSystem} for channel ${channel}");
 
   pname = "discord-phoenix";
   inherit (source) version;
 
   src = fetchurl {
     inherit (source) url hash;
-    name = "${pname}-${version}-${hostSystem}.distro";
+    name = "${pname}-${channel}-${version}-${hostSystem}.distro";
   };
 
   runtime = callPackage ./runtime.nix { };
 
   desktopItem = makeDesktopItem {
     name = "com.discord.libdiscord";
-    desktopName = "Discord Phoenix";
+    desktopName =
+      if channel == "stable" then "Discord Phoenix" else "Discord Phoenix (${channel})";
     genericName = "Instant Messenger";
     comment = "All-in-one voice and text chat for gamers";
     exec = "${pname} %u";
@@ -142,17 +153,22 @@ stdenv.mkDerivation {
   '';
 
   passthru = {
-    inherit forFHSEnv desktopItem runtime;
+    inherit
+      channel
+      forFHSEnv
+      desktopItem
+      runtime
+      ;
     updateScript = ./update.py;
   };
 
   meta = {
-    description = "Discord's native Rust client";
+    description = "Discord's native Rust client (${channel})";
     homepage = "https://discord.com/";
     downloadPage = "https://discord.com/download";
     license = lib.licenses.unfree;
     sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
     mainProgram = pname;
-    platforms = builtins.attrNames sources;
+    platforms = builtins.attrNames channelSources;
   };
 }
