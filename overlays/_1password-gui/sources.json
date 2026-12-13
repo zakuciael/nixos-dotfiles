@@ -14,43 +14,43 @@
       }
     },
     "darwin": {
-      "version": "8.12.46",
+      "version": "8.12.48",
       "sources": {
         "x86_64": {
-          "url": "https://downloads.1password.com/mac/1Password-8.12.46-x86_64.zip",
-          "hash": "sha256-heuFNLJowSlovBrr50f+hqug7gfirB1ZEWbWTsZt10U="
+          "url": "https://downloads.1password.com/mac/1Password-8.12.48-x86_64.zip",
+          "hash": "sha256-fyCyrArprTdAc1PL39OGKrS9euM/GrZPraqwKv6EH9w="
         },
         "aarch64": {
-          "url": "https://downloads.1password.com/mac/1Password-8.12.46-aarch64.zip",
-          "hash": "sha256-f0TuyualJAl0i6Xta5TWs4OUn2KOLMzT0eR5j6MEYfw="
+          "url": "https://downloads.1password.com/mac/1Password-8.12.48-aarch64.zip",
+          "hash": "sha256-x8X1aaBIc9MrdB2C0BAWTu9eONDJLiC1ON3DLJbcStI="
         }
       }
     }
   },
   "beta": {
     "linux": {
-      "version": "8.12.48-24.BETA",
+      "version": "8.12.50-18.BETA",
       "sources": {
         "x86_64": {
-          "url": "https://downloads.1password.com/linux/tar/beta/x86_64/1password-8.12.48-24.BETA.x64.tar.gz",
-          "hash": "sha256-wXU6tAsBxKGhCVxyoLO66eaP30HE9WibzAGdf9b3QU4="
+          "url": "https://downloads.1password.com/linux/tar/beta/x86_64/1password-8.12.50-18.BETA.x64.tar.gz",
+          "hash": "sha256-dF3wrGF0sf2mPPE4xuvrP1sOaW0rLwEgTRVvUchdzWM="
         },
         "aarch64": {
-          "url": "https://downloads.1password.com/linux/tar/beta/aarch64/1password-8.12.48-24.BETA.arm64.tar.gz",
-          "hash": "sha256-GaRs0fcsROrTbXr+S+DxuglJjqvCl/XDiMtnQ3YgpYo="
+          "url": "https://downloads.1password.com/linux/tar/beta/aarch64/1password-8.12.50-18.BETA.arm64.tar.gz",
+          "hash": "sha256-pJKT78nkzFKk1zVFNbuY4IP14l56tYsYshnYNP7URYk="
         }
       }
     },
     "darwin": {
-      "version": "8.12.48-24.BETA",
+      "version": "8.12.50-18.BETA",
       "sources": {
         "x86_64": {
-          "url": "https://downloads.1password.com/mac/1Password-8.12.48-24.BETA-x86_64.zip",
-          "hash": "sha256-/qjpr7by+8CE897vRxZOo6aaV7wPtKc66NLhdiz0938="
+          "url": "https://downloads.1password.com/mac/1Password-8.12.50-18.BETA-x86_64.zip",
+          "hash": "sha256-PyZ3PTwpjeQKTORw+2iSRcDWc+hVxZ38DsCsMa0XYnY="
         },
         "aarch64": {
-          "url": "https://downloads.1password.com/mac/1Password-8.12.48-24.BETA-aarch64.zip",
-          "hash": "sha256-M7F2eihE+iJKPcJvxgjl+Jw8lqbxN+6LiyaPmPsX9CU="
+          "url": "https://downloads.1password.com/mac/1Password-8.12.50-18.BETA-aarch64.zip",
+          "hash": "sha256-BuB3ueLARmmmrT++Vu9rs9WLQ504Hnbvzt/pjy94kkc="
         }
       }
     }
