@@ -1,0 +1,17 @@
+{
+  "version": "0-unstable-2026-12-14",
+  "sources": {
+    "aarch64-darwin": {
+      "url": "https://downloads.cursor.com/lab/2026.12.14-b001b4d/darwin/arm64/agent-cli-package.tar.gz",
+      "hash": "sha256-I8Ib2vNLRPkC02NcD9AhmRcydATceD7hhq/ok3AK15c="
+    },
+    "aarch64-linux": {
+      "url": "https://downloads.cursor.com/lab/2026.12.14-b001b4d/linux/arm64/agent-cli-package.tar.gz",
+      "hash": "sha256-Spnbc2cXRtXRblf+yemd/b0+yTtwKCAG867kUxYyj34="
+    },
+    "x86_64-linux": {
+      "url": "https://downloads.cursor.com/lab/2026.12.14-b001b4d/linux/x64/agent-cli-package.tar.gz",
+      "hash": "sha256-BFn4LJhf/TUtgPzc/QvS6y57beQwqZ0Y6DbUuMBYGqA="
+    }
+  }
+}
