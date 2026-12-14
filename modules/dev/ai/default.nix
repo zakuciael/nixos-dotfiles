@@ -35,6 +35,40 @@ let
       ln -sfn "$fallback" "$target"
     fi
   '';
+
+  # Speech model files from t3code's catalogs (apps/server/src/speech), prefetched
+  # so dictation and read aloud work on first launch. T3 hashes a file once and
+  # trusts it afterwards, so store symlinks are accepted as installed models.
+  speechModels = [
+    # Dictation
+    {
+      id = "handy-computer/parakeet-unified-en-0.6b-gguf";
+      revision = "7e948f21b7bdbac698d3318db9d350f1096f3b6c";
+      filename = "parakeet-unified-en-0.6b-Q8_0.gguf";
+      sha256 = "4b50b6dd862bf6e346929aaf4f5eaacec003bfa3f56462d6c874b41ef2f38795";
+    }
+    # Dictation silence filtering
+    {
+      id = "handy-computer/silero-vad-v6.2-gguf";
+      revision = "97bbd75179f535e4708bccdf61e9278b8b60dfc7";
+      filename = "silero-vad-v6.2-F32.gguf";
+      sha256 = "0d871a800c420fdd5d1b17a3aea4296d1c39608f0ff4a9295eb76457eb1c88e6";
+    }
+    # Read aloud
+    {
+      id = "audio-cpp/audio.cpp-gguf";
+      revision = "dac3915042a8ddfbb79f87b108214fda57e4b753";
+      filename = "Supertonic-3-GGUF/supertonic-3-f16.gguf";
+      sha256 = "7a44c47d1f387e4fb163e2eed9615b58470c77e26ac8b2b1a6be49dfb8670899";
+    }
+    # Read aloud word timings
+    {
+      id = "yashsingh1/mms-forced-aligner-gguf";
+      revision = "27a009eb567352da0f88adc3e4c02184dd8fe9fe";
+      filename = "mms-forced-aligner-q4_k.gguf";
+      sha256 = "fe9fddf7040a98e3ed5d8792663556b1d35d58f82790917ed600367a6ec1e9c3";
+    }
+  ];
 in
 {
   options.modules.dev.ai = {
@@ -72,7 +106,22 @@ in
         ];
 
         # Seed the local fallback directory for `linkT3Projects`.
-        file."Projects/.keep".text = "";
+        file = {
+          "Projects/.keep".text = "";
+        }
+        // lib.listToAttrs (
+          map (model: {
+            name = ".t3/userdata/speech/models/${baseNameOf model.filename}";
+            value = {
+              # Replaces copies t3code downloaded itself.
+              force = true;
+              source = pkgs.fetchurl {
+                url = "https://huggingface.co/${model.id}/resolve/${model.revision}/${model.filename}";
+                inherit (model) sha256;
+              };
+            };
+          }) speechModels
+        );
       };
 
       # Point ~/.t3/projects at `projectsDirectory` when present, otherwise
@@ -243,6 +292,16 @@ in
 
             snapShotEnabled = true;
 
+            # `environmentId` is machine-specific; left to the runtime file.
+            readAloud = {
+              provider = "local";
+              model = "supertonic-3";
+              voice = "M1";
+              speed = 1.25;
+              language = "auto";
+              skipCodeBlocks = true;
+              backgroundPlayback = true;
+            };
           };
 
           userSettings = {
@@ -268,6 +327,7 @@ in
               profile = "performance";
               overrides = { };
             };
+            speechModelId = "handy-computer/parakeet-unified-en-0.6b-gguf";
             addProjectBaseDirectory = cfg.projectsDirectory;
             worktreesDirectory = cfg.worktreesDirectory;
             defaultModelSelection = {
