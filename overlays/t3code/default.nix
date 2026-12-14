@@ -107,14 +107,6 @@ $undici_catalog_spec
       t3code-unwrapped = prev.t3code.unwrapped.overrideAttrs (old: {
         inherit version src;
 
-        # Cursor Agent SDK sessions often omit personal/slash-only skills from
-        # the catalog, so `$skill` → `/skill` alone leaves the model hunting
-        # under ~/.cursor/skills*. Pin discovered SKILL.md paths on invoke, and
-        # use non-failing discover for the slash-menu snapshot.
-        patches = (old.patches or [ ]) ++ [
-          ./patches/cursor-skills-path-pin.patch
-        ];
-
         pnpmDeps = old.pnpmDeps.override {
           inherit version src;
           hash = pnpmDepsHash;

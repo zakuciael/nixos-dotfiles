@@ -1,11 +1,10 @@
 #!/usr/bin/env nix-shell
-#!nix-shell -i bash -p curl jq nurl nix git gnused gnupatch coreutils
+#!nix-shell -i bash -p curl jq nurl nix git gnused coreutils
 # shellcheck shell=bash
 set -euo pipefail
 
 ROOT="$(dirname "$(readlink -f "$0")")"
 NIX_DRV="$ROOT/default.nix"
-PATCHES_DIR="$ROOT/patches"
 REPO_ROOT="$(git -C "$ROOT" rev-parse --show-toplevel)"
 
 if [[ ! -f "$NIX_DRV" ]]; then
@@ -63,95 +62,8 @@ sed -i \
   -e "s|resourceMonitorCargoHash = \"sha256-[^\"]*\"|resourceMonitorCargoHash = \"${fake_hash}\"|" \
   "$NIX_DRV"
 
-work_dir="$(mktemp -d)"
 build_log="$(mktemp)"
-# Trial trees may still be mode-restricted if a copy fails mid-way; make cleanup best-effort.
-trap 'chmod -R u+w "$work_dir" 2>/dev/null || true; rm -rf "$work_dir"; rm -f "$build_log"' EXIT
-
-# Unpack the new source once so patches can be refreshed against it.
-echo "Refreshing patches against v${version}..."
-src_store="$(
-  nix-build --no-out-link -E "(import <nixpkgs> { }).fetchFromGitHub {
-    owner = \"pingdotgg\";
-    repo = \"t3code\";
-    tag = \"v${version}\";
-    hash = \"${src_hash}\";
-  }"
-)"
-
-# Nix store paths are root-owned; preserve mode/timestamps but not ownership so
-# CI sandboxes (no chown) can copy, chmod, and later rm the trial tree.
-copy_src_tree() {
-  local src="$1" dest="$2"
-  rm -rf "$dest"
-  mkdir -p "$dest"
-  cp -a --no-preserve=ownership "$src/." "$dest/"
-  chmod -R u+w "$dest"
-}
-
-refresh_patches() {
-  local src="$1"
-  local patch name status
-  local -a obsolete=()
-
-  shopt -s nullglob
-  for patch in "$PATCHES_DIR"/*.patch; do
-    name="$(basename "$patch")"
-    local trial="$work_dir/trial-$name"
-    copy_src_tree "$src" "$trial"
-
-    # Already present in upstream → drop the patch.
-    if patch -p1 -R --dry-run -d "$trial" <"$patch" >/dev/null 2>&1; then
-      echo "  obsolete (upstreamed): $name"
-      obsolete+=("$name")
-      continue
-    fi
-
-    # Clean apply → keep as-is.
-    if patch -p1 --dry-run -d "$trial" <"$patch" >/dev/null 2>&1; then
-      echo "  ok: $name"
-      continue
-    fi
-
-    # Context drifted → apply with fuzz and regenerate a clean patch.
-    copy_src_tree "$src" "$trial"
-    (
-      cd "$trial"
-      git init -q
-      git add -A
-      git -c user.email=t3code-update@local -c user.name=t3code-update commit -q -m base
-    )
-
-    if ! patch -p1 --fuzz=3 -d "$trial" <"$patch" >/dev/null 2>&1; then
-      echo "ERROR: patch $name no longer applies to v${version} (even with fuzz)" >&2
-      echo "       Rebase or remove it under $PATCHES_DIR" >&2
-      exit 1
-    fi
-
-    (
-      cd "$trial"
-      git add -A
-      git diff --cached --no-color >"$patch"
-    )
-    echo "  refreshed: $name"
-
-    # Confirm the regenerated patch applies cleanly.
-    copy_src_tree "$src" "$trial"
-    if ! patch -p1 --dry-run -d "$trial" <"$patch" >/dev/null 2>&1; then
-      echo "ERROR: regenerated patch $name still does not apply cleanly" >&2
-      exit 1
-    fi
-  done
-  shopt -u nullglob
-
-  for name in "${obsolete[@]+"${obsolete[@]}"}"; do
-    rm -f "$PATCHES_DIR/$name"
-    # Drop the patches list entry ("./patches/<name>" line) from default.nix.
-    sed -i "\|./patches/${name}|d" "$NIX_DRV"
-  done
-}
-
-refresh_patches "$src_store"
+trap 'rm -f "$build_log"' EXIT
 
 prefetch_got_hash() {
   local attr="$1"
