@@ -77,6 +77,8 @@ rec {
     fontconfig
     gdk-pixbuf
     gst_all_1.gstreamer
+    gst_all_1.gst-plugins-base # libgstapp / libgstvideo / libgstallocators / libgstaudio
+    gst_all_1.gst-plugins-bad # libgstva
     gtk3
     krb5.lib
     libglvnd
