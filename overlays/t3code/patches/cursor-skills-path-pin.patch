@@ -1,8 +1,8 @@
 diff --git a/packages/provider-cursor/src/server/adapter.ts b/packages/provider-cursor/src/server/adapter.ts
-index cdaf72e..f06f9ae 100644
+index 82a70e4..d562475 100644
 --- a/packages/provider-cursor/src/server/adapter.ts
 +++ b/packages/provider-cursor/src/server/adapter.ts
-@@ -2955,7 +2955,10 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
+@@ -2960,7 +2960,10 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
              }
              if (cursorSkills === undefined) return rawText;
              const skillsByName = cursorSkills;
@@ -50,21 +50,31 @@ index 17cafe2..5644bcc 100644
              ]).pipe(Effect.map(([machineSnapshot, skills]) => ({ ...machineSnapshot, skills }))),
        orchestrationAdapter,
 diff --git a/packages/provider-cursor/src/server/skills.test.ts b/packages/provider-cursor/src/server/skills.test.ts
-index fcf679b..fc7c5ea 100644
+index 8c98f0a..a05a6b9 100644
 --- a/packages/provider-cursor/src/server/skills.test.ts
 +++ b/packages/provider-cursor/src/server/skills.test.ts
-@@ -169,10 +169,25 @@ describe("Cursor skills", () => {
+@@ -170,13 +170,49 @@ describe("Cursor skills", () => {
      expect(hasCursorSkillMention("use $Review_Pr:V2 here")).toBe(true);
      expect(hasCursorSkillMention("please $review this")).toBe(true);
      expect(
 -      rewriteCursorSkillMentions("use $review, keep $HOME and 5$review", new Set(["review"])),
+-    ).toBe("use /review, keep $HOME and 5$review");
+-    expect(rewriteCursorSkillMentions("please $review this", new Set(["review"]))).toBe(
+-      "please /review this",
 +      rewriteCursorSkillMentions(
 +        "use $review, keep $HOME and 5$review",
 +        new Map([["review", "/skills/review/SKILL.md"]]),
 +      ),
-     ).toBe("use $review, keep $HOME and 5$review");
--    expect(rewriteCursorSkillMentions("please $review this", new Set(["review"]))).toBe(
--      "please /review this",
++    ).toBe(
++      [
++        "use /review, keep $HOME and 5$review",
++        "",
++        "<t3_cursor_skill_invocation>",
++        "The user invoked Cursor Agent Skill(s) by name. Use these resolved paths instead of looking the skills up:",
++        "- `/review`: Read `/skills/review/SKILL.md` immediately and follow it. Do not search the filesystem for this skill.",
++        "</t3_cursor_skill_invocation>",
++      ].join("\n"),
++    );
 +    expect(
 +      rewriteCursorSkillMentions(
 +        "please $review this",
@@ -79,14 +89,31 @@ index fcf679b..fc7c5ea 100644
 +        "- `/review`: Read `/skills/review/SKILL.md` immediately and follow it. Do not search the filesystem for this skill.",
 +        "</t3_cursor_skill_invocation>",
 +      ].join("\n"),
++    );
++    const rewritten = rewriteCursorSkillMentions(
++      "请用，$review。",
++      new Map([["review", "/skills/review/SKILL.md"]]),
++    );
++    expect(rewritten).toBe(
++      [
++        "请用，/review。",
++        "",
++        "<t3_cursor_skill_invocation>",
++        "The user invoked Cursor Agent Skill(s) by name. Use these resolved paths instead of looking the skills up:",
++        "- `/review`: Read `/skills/review/SKILL.md` immediately and follow it. Do not search the filesystem for this skill.",
++        "</t3_cursor_skill_invocation>",
++      ].join("\n"),
      );
+-    const rewritten = rewriteCursorSkillMentions("请用，$review。", new Set(["review"]));
+-    expect(rewritten).toBe("请用，/review。");
+     expect(cursorSlashSkillNames(rewritten)).toEqual(new Set(["review"]));
    });
  });
 diff --git a/packages/provider-cursor/src/server/skills.ts b/packages/provider-cursor/src/server/skills.ts
-index b050060..06cfee5 100644
+index 367eb69..625bab1 100644
 --- a/packages/provider-cursor/src/server/skills.ts
 +++ b/packages/provider-cursor/src/server/skills.ts
-@@ -307,12 +307,43 @@ export function hasCursorSkillMention(prompt: string): boolean {
+@@ -314,12 +314,43 @@ export function hasCursorSkillMention(prompt: string): boolean {
    return HAS_SKILL_MENTION_PATTERN.test(prompt);
  }
  

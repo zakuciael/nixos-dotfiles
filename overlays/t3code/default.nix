@@ -8,9 +8,9 @@
       inherit (final) stdenv;
 
       # Prefetched by update.sh (src / pnpm / Rust helper cargo hashes).
-      version = "0.1.14";
-      srcHash = "sha256-sR8dtnMN4GgSDIxpHf184n5LmclPPLGXsw+twSI/IlE=";
-      pnpmDepsHash = "sha256-OOWOuXgI5fEcdAF+SjJnJW5waKB9vMxHHYk1JtesL1o=";
+      version = "0.1.16";
+      srcHash = "sha256-g7iwYrCBnxcIZ/oOC7JmHyY3Z32dVq6R5j0+1MJtw8M=";
+      pnpmDepsHash = "sha256-BOXiyB77KQ1Yp7/v5T50ptvXt66pxukpJD49RAS7X/k=";
       hyprlandCargoHash = "sha256-oki1DAzUJ/8YIFhaJlw2wOukiQMcAaexdJqxDcFXFW4=";
       kdeCargoHash = "sha256-ZbetrRAvnNLLS51IwR9xLb1NhnpFQB4J1ahn4CthJy0=";
       resourceMonitorCargoHash = "sha256-QartZALjE2BxgfKcV3CJjtG6oSNE/Vcbz2ESx1UrRbk=";
@@ -53,6 +53,21 @@
           "$out"/libexec/t3code/native/hyprland-snap-shot/target/release/protocols
         install -Dm755 ${lib.getExe kdeSnapShot} \
           "$out"/libexec/t3code/native/kde-snap-shot/target/release/t3-kde-snap-shot
+      '';
+
+      # Some upstream tags pin catalog: deps as resolved versions in pnpm-lock.yaml
+      # while package.json still says catalog: (e.g. apps/server undici on v0.1.16).
+      # nixpkgs' pnpm then fails frozen-lockfile installs with ERR_PNPM_OUTDATED_LOCKFILE.
+      # Idempotent: no-op when the lockfile already matches.
+      fixPnpmLockfileCatalogMismatch = ''
+        if [[ -f apps/server/package.json && -f pnpm-lock.yaml ]] \
+          && grep -qE '"undici"[[:space:]]*:[[:space:]]*"catalog:"' apps/server/package.json; then
+          undici_catalog_spec=$(printf '%s\n' "        specifier: 'catalog:'")
+          sed -i "/^      undici:\$/,/^        version:/{
+            /^        specifier: 8\\.12\\.4\$/c\\
+$undici_catalog_spec
+          }" pnpm-lock.yaml
+        fi
       '';
 
       # T3 downloads an unpatched chrome-headless-shell under ~/.t3/tools; `t3 browser
@@ -101,6 +116,8 @@
         pnpmDeps = old.pnpmDeps.override {
           inherit version src;
           hash = pnpmDepsHash;
+          # fetchPnpmDeps uses raw src (unwrapped patches are not applied here).
+          prePnpmInstall = fixPnpmLockfileCatalogMismatch;
         };
 
         # Replace nixpkgs' postPatch: its vite localhost → 127.0.0.1 substitute is
@@ -115,6 +132,7 @@
           if [[ -f .env.example && ! -f .env ]]; then
             cp .env.example .env
           fi
+          ${fixPnpmLockfileCatalogMismatch}
         '';
 
         # Bake helpers into unwrapped so __dirname realpath lookups succeed.

@@ -1,5 +1,5 @@
 #!/usr/bin/env nix-shell
-#!nix-shell -i bash -p curl jq nurl nix git gnused
+#!nix-shell -i bash -p curl jq nurl nix git gnused gnupatch coreutils
 # shellcheck shell=bash
 set -euo pipefail
 
@@ -65,7 +65,8 @@ sed -i \
 
 work_dir="$(mktemp -d)"
 build_log="$(mktemp)"
-trap 'rm -rf "$work_dir"; rm -f "$build_log"' EXIT
+# Trial trees may still be mode-restricted if a copy fails mid-way; make cleanup best-effort.
+trap 'chmod -R u+w "$work_dir" 2>/dev/null || true; rm -rf "$work_dir"; rm -f "$build_log"' EXIT
 
 # Unpack the new source once so patches can be refreshed against it.
 echo "Refreshing patches against v${version}..."
@@ -78,6 +79,16 @@ src_store="$(
   }"
 )"
 
+# Nix store paths are root-owned; preserve mode/timestamps but not ownership so
+# CI sandboxes (no chown) can copy, chmod, and later rm the trial tree.
+copy_src_tree() {
+  local src="$1" dest="$2"
+  rm -rf "$dest"
+  mkdir -p "$dest"
+  cp -a --no-preserve=ownership "$src/." "$dest/"
+  chmod -R u+w "$dest"
+}
+
 refresh_patches() {
   local src="$1"
   local patch name status
@@ -86,11 +97,8 @@ refresh_patches() {
   shopt -s nullglob
   for patch in "$PATCHES_DIR"/*.patch; do
     name="$(basename "$patch")"
-    local trial="$work_dir/patch-$name"
-    rm -rf "$trial"
-    mkdir -p "$trial"
-    cp -a "$src/." "$trial/"
-    chmod -R u+w "$trial"
+    local trial="$work_dir/trial-$name"
+    copy_src_tree "$src" "$trial"
 
     # Already present in upstream → drop the patch.
     if patch -p1 -R --dry-run -d "$trial" <"$patch" >/dev/null 2>&1; then
@@ -106,10 +114,7 @@ refresh_patches() {
     fi
 
     # Context drifted → apply with fuzz and regenerate a clean patch.
-    rm -rf "$trial"
-    mkdir -p "$trial"
-    cp -a "$src/." "$trial/"
-    chmod -R u+w "$trial"
+    copy_src_tree "$src" "$trial"
     (
       cd "$trial"
       git init -q
@@ -131,10 +136,7 @@ refresh_patches() {
     echo "  refreshed: $name"
 
     # Confirm the regenerated patch applies cleanly.
-    rm -rf "$trial"
-    mkdir -p "$trial"
-    cp -a "$src/." "$trial/"
-    chmod -R u+w "$trial"
+    copy_src_tree "$src" "$trial"
     if ! patch -p1 --dry-run -d "$trial" <"$patch" >/dev/null 2>&1; then
       echo "ERROR: regenerated patch $name still does not apply cleanly" >&2
       exit 1
