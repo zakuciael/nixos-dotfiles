@@ -246,6 +246,10 @@ in
               key = "shift+f10";
               command = "script.run-app.run";
             }
+            {
+              key = "alt+1";
+              command = "sidebar.toggle";
+            }
           ];
 
           clientSettings = {
