@@ -219,10 +219,42 @@ in
             fontFamilyTerminal = "";
             fontSmoothing = true;
 
-            sidebarAutoSettleAfterDays = 3;
             sidebarProjectGroupingMode = "repository";
             timestampFormat = "24-hour";
             wordWrap = true;
+          };
+
+          userSettings = {
+            enableProviderUpdateChecks = false;
+            requireConnectDeviceApproval = true;
+            defaultAutoPull = true;
+            removeAgentCreditsOnMerge = true;
+            branchNamingMode = "semantic";
+            environmentIcon = "linux";
+            linkedEnvironmentsEnabled = true;
+            projectSettingsFolded = true;
+            idleCompaction = "onReturn";
+            pullRequestMergeMethod = "squash";
+            sidebarAutoSettleAfterDays = 3;
+            addProjectBaseDirectory = cfg.projectsDirectory;
+            worktreesDirectory = cfg.worktreesDirectory;
+            defaultModelSelection = {
+              instanceId = "cursor";
+              model = "default";
+            };
+            textGenerationModelSelection = {
+              instanceId = "cursor";
+              model = "default";
+            };
+            storageCleanup = {
+              worktreeAfterDays = 8;
+              worktreeOnMerge = true;
+              worktreeOnDelete = true;
+              worktreeUnchanged = true;
+              browserArtifactsAfterDays = 3;
+              logsAfterDays = 3;
+            };
+            sourceControlWritingStyle.mode = "conventional_commits";
 
             favorites =
               let
@@ -274,38 +306,6 @@ in
                 modelOrder = [ ];
               };
             };
-          };
-
-          userSettings = {
-            enableProviderUpdateChecks = false;
-            requireConnectDeviceApproval = true;
-            defaultAutoPull = true;
-            removeAgentCreditsOnMerge = true;
-            branchNamingMode = "semantic";
-            environmentIcon = "linux";
-            linkedEnvironmentsEnabled = true;
-            projectSettingsFolded = true;
-            idleCompaction = "onReturn";
-            pullRequestMergeMethod = "squash";
-            addProjectBaseDirectory = cfg.projectsDirectory;
-            worktreesDirectory = cfg.worktreesDirectory;
-            defaultModelSelection = {
-              instanceId = "cursor";
-              model = "default";
-            };
-            textGenerationModelSelection = {
-              instanceId = "cursor";
-              model = "default";
-            };
-            storageCleanup = {
-              worktreeAfterDays = 8;
-              worktreeOnMerge = true;
-              worktreeOnDelete = true;
-              worktreeUnchanged = true;
-              browserArtifactsAfterDays = 3;
-              logsAfterDays = 3;
-            };
-            sourceControlWritingStyle.mode = "conventional_commits";
             providerInstances = {
               codex.enabled = false;
               claudeAgent.enabled = false;
