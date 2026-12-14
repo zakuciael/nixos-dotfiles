@@ -189,6 +189,22 @@
       url = "github:ChrisDKN/Amethyst-Mod-Manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    hyprwayland-scanner = {
+      url = "github:hyprwm/hyprwayland-scanner";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        systems.follows = "systems";
+      };
+    };
+    hyprscreenshot = {
+      url = "github:zakuciael/hyprscreenshot";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        systems.follows = "systems";
+        aquamarine.inputs.hyprwayland-scanner.follows = "hyprwayland-scanner";
+        hyprtoolkit.inputs.hyprwayland-scanner.follows = "hyprwayland-scanner";
+      };
+    };
   };
 
   outputs =
@@ -265,6 +281,9 @@
         };
         amethyst-mod-manager = flakeInputs.amethyst-mod-manager // {
           packages = flakeInputs.amethyst-mod-manager.packages.${system};
+        };
+        hyprscreenshot = flakeInputs.hyprscreenshot // {
+          packages = flakeInputs.hyprscreenshot.packages.${system};
         };
       };
 
