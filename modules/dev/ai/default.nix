@@ -181,7 +181,6 @@ in
             enableCursorCli = true;
             enableGitHub = true;
             enableGit = true;
-            enableOpencode = true;
             enableResourceMonitor = true;
           };
 
@@ -257,51 +256,26 @@ in
             sourceControlWritingStyle.mode = "conventional_commits";
 
             favorites =
-              let
-                sharedModels = [
-                  "cursor/gpt-5.6-sol"
-                  "cursor/gpt-5.6-luna"
-                  "cursor/kimi-k3"
-                  "cursor/default"
-                  "cursor/composer-2.5"
-                  "cursor/claude-fable-5"
-                  "cursor/claude-sonnet-5"
-                  "cursor/grok-4.6"
-                  "cursor/claude-opus-5"
-                ];
-
-                mkProviderSharedModels =
-                  provider: stripPrefix:
-                  sharedModels
-                  |> map (model: {
-                    inherit provider;
-                    model = if stripPrefix then lib.removePrefix "${provider}/" model else model;
-                  });
-              in
-              (mkProviderSharedModels "opencode" false)
-              ++ (mkProviderSharedModels "cursor" true)
-              ++ [
-                {
-                  provider = "opencode";
-                  model = "opencode/deepseek-v4-flash-free";
-                }
-              ];
+              [
+                "gpt-5.6-sol"
+                "gpt-5.6-luna"
+                "kimi-k3"
+                "default"
+                "composer-2.5"
+                "claude-fable-5"
+                "claude-sonnet-5"
+                "grok-4.6"
+                "claude-opus-5"
+              ]
+              |> map (model: {
+                provider = "cursor";
+                inherit model;
+              });
             providerModelPreferences = {
               claudeAgent = {
                 hiddenModels = [
                   "claude-opus-4-6"
                   "claude-opus-4-5"
-                ];
-                modelOrder = [ ];
-              };
-              opencode = {
-                hiddenModels = [
-                  "opencode/big-pickle"
-                  "opencode/hy3-free"
-                  "opencode/mimo-v2.5-free"
-                  "opencode/muse-spark-1.2-contributor-free"
-                  "opencode/nemotron-3-ultra-free"
-                  "opencode/nemotron-3.5-lightning-free"
                 ];
                 modelOrder = [ ];
               };
@@ -314,10 +288,6 @@ in
                 enabled = true;
                 config.binaryPath = "cursor-agent";
                 accentColor = "#dc2626";
-              };
-              opencode = {
-                enabled = true;
-                accentColor = "#16a34a";
               };
             };
           };
