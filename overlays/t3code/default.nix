@@ -64,7 +64,9 @@
           && grep -qE '"undici"[[:space:]]*:[[:space:]]*"catalog:"' apps/server/package.json; then
           undici_catalog_spec=$(printf '%s\n' "        specifier: 'catalog:'")
           sed -i "/^      undici:\$/,/^        version:/{
-            /^        specifier: 8\\.12\\.4\$/c\\
+            /^        specifier: 'catalog:'\$/b
+            /^        specifier: \"catalog:\"\$/b
+            /^        specifier: /c\\
 $undici_catalog_spec
           }" pnpm-lock.yaml
         fi
