@@ -14,13 +14,16 @@ let
     config: name: desktop:
     let
       basePath = ./../modules/desktop/apps;
+      matches = filter (file: baseNameOf file == "${name}.nix") (
+        utils.recursiveReadDir basePath { suffixes = [ "nix" ]; }
+      );
       path =
-        if builtins.pathExists (basePath + "/${name}.nix") then
-          basePath + "/${name}.nix"
-        else if builtins.pathExists (basePath + "/terminals/${name}.nix") then
-          basePath + "/terminals/${name}.nix"
+        if matches == [ ] then
+          throw "${name} app was not found!"
+        else if length matches > 1 then
+          throw "Multiple ${name} apps were found: ${concatStringsSep ", " matches}"
         else
-          throw "${name} app was not found!";
+          head matches;
     in
     import path {
       inherit
