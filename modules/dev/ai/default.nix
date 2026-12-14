@@ -335,12 +335,44 @@ in
             addProjectBaseDirectory = cfg.projectsDirectory;
             worktreesDirectory = cfg.worktreesDirectory;
             defaultModelSelection = {
-              instanceId = "cursor";
-              model = "default";
+              instanceId = "codex";
+              model = "gpt-6.3-astra";
+              options = [
+                {
+                  id = "reasoningEffort";
+                  value = "medium";
+                }
+                {
+                  id = "serviceTier";
+                  value = "default";
+                }
+                {
+                  id = "cyberAccessProgram";
+                  value = "standard";
+                }
+              ];
             };
             textGenerationModelSelection = {
-              instanceId = "cursor";
-              model = "default";
+              instanceId = "codex";
+              model = "gpt-6-luna";
+              options = [
+                {
+                  id = "reasoningEffort";
+                  value = "medium";
+                }
+                {
+                  id = "serviceTier";
+                  value = "default";
+                }
+                {
+                  id = "cyberAccessProgram";
+                  value = "standard";
+                }
+              ];
+            };
+            fallbackModelSelection = {
+              instanceId = "claudeAgent";
+              model = "claude-opus-5-5";
             };
             storageCleanup = {
               worktreeAfterDays = 8;
@@ -369,6 +401,18 @@ in
                   provider = "claudeAgent";
                   model = "claude-opus-5-5";
                 }
+                {
+                  provider = "codex";
+                  model = "gpt-6.3-astra";
+                }
+                {
+                  provider = "claudeAgent";
+                  model = "claude-fable-5-2";
+                }
+                {
+                  provider = "codex";
+                  model = "gpt-6.2-sol";
+                }
               ];
             providerModelPreferences = {
               claudeAgent = {
@@ -390,11 +434,11 @@ in
               };
               codex = {
                 hiddenModels = [
-                  "gpt-6.1-terra"
                   "gpt-6-astra"
                   "gpt-6-sol"
-                  "gpt-6-luna"
                   "gpt-5.6-luna"
+                  "gpt-6.2-astra"
+                  "gpt-6.1-terra"
                   "gpt-6.1-sol"
                 ];
                 modelOrder = [ ];
@@ -415,7 +459,6 @@ in
                   "gpt-5.6-sol"
                   "gpt-5.5"
                   "claude-fable-5-2"
-                  "gpt-6.3-astra"
                   "gpt-6.2-astra"
                   "gpt-6-astra"
                   "claude-fable-5-1"
@@ -454,6 +497,7 @@ in
                   "glm-5p3-flash"
                   "deepseek-v41-flash-1017"
                   "muse-ember-1.1"
+                  "gpt-6.3-astra"
                 ];
                 modelOrder = [ ];
               };
