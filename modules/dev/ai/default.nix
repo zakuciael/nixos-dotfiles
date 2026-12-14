@@ -252,11 +252,22 @@ in
             removeAgentCreditsOnMerge = true;
             branchNamingMode = "semantic";
             environmentIcon = "linux";
-            linkedEnvironmentsEnabled = true;
             projectSettingsFolded = true;
             idleCompaction = "onReturn";
             pullRequestMergeMethod = "squash";
             sidebarAutoSettleAfterDays = 3;
+            sidebarAutoSettleKeepPullRequests = true;
+            threadGroupsEnabled = true;
+            backgroundCompactionEnabled = true;
+            mcpGatewayEnabled = true;
+            automaticGitFetchInterval = 15000;
+            providerHealthRefreshInterval = 60000;
+            backgroundActivityProfile = "performance";
+            backgroundActivity = {
+              schemaVersion = 1;
+              profile = "performance";
+              overrides = { };
+            };
             addProjectBaseDirectory = cfg.projectsDirectory;
             worktreesDirectory = cfg.worktreesDirectory;
             defaultModelSelection = {
