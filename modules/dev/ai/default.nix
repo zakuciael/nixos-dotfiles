@@ -256,33 +256,62 @@ in
             sourceControlWritingStyle.mode = "conventional_commits";
 
             favorites =
-              [
-                "gpt-5.6-sol"
-                "gpt-5.6-luna"
-                "kimi-k3"
-                "default"
-                "composer-2.5"
-                "claude-fable-5"
-                "claude-sonnet-5"
-                "grok-4.6"
-                "claude-opus-5"
-              ]
-              |> map (model: {
-                provider = "cursor";
-                inherit model;
-              });
+              (
+                [
+                  "gpt-5.6-sol"
+                  "gpt-5.6-luna"
+                  "kimi-k3"
+                  "default"
+                  "composer-2.5"
+                  "claude-fable-5"
+                  "claude-sonnet-5"
+                  "grok-4.6"
+                  "claude-opus-5"
+                ]
+                |> map (model: {
+                  provider = "cursor";
+                  inherit model;
+                })
+              )
+              ++ [
+                {
+                  provider = "claudeAgent";
+                  model = "claude-opus-5-5";
+                }
+              ];
             providerModelPreferences = {
               claudeAgent = {
                 hiddenModels = [
                   "claude-opus-4-6"
                   "claude-opus-4-5"
+                  "claude-haiku-4-5"
+                  "claude-haiku-5-5"
+                  "claude-sonnet-4-6"
+                  "claude-sonnet-5"
+                  "claude-opus-4-7"
+                  "claude-opus-4-8"
+                  "claude-opus-5"
+                  "claude-fable-5"
+                  "claude-fable-5-1"
+                  "claude-sonnet-5-5"
+                ];
+                modelOrder = [ ];
+              };
+              codex = {
+                hiddenModels = [
+                  "gpt-6.1-terra"
+                  "gpt-6-astra"
+                  "gpt-6-sol"
+                  "gpt-6-luna"
+                  "gpt-5.6-luna"
+                  "gpt-6.1-sol"
                 ];
                 modelOrder = [ ];
               };
             };
             providerInstances = {
-              codex.enabled = false;
-              claudeAgent.enabled = false;
+              codex.enabled = true;
+              claudeAgent.enabled = true;
               grok.enabled = false;
               cursor = {
                 enabled = true;
