@@ -189,6 +189,17 @@ in
           mutableKeybindings = true;
           mutableUserSettings = true;
 
+          keybindings = [
+            {
+              key = "alt+f12";
+              command = "terminal.toggle";
+            }
+            {
+              key = "shift+f10";
+              command = "script.run-app.run";
+            }
+          ];
+
           clientSettings = {
             notificationMode = "notifications";
             inAppNotificationsEnabled = true;
