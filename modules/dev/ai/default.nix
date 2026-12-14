@@ -221,6 +221,28 @@ in
             sidebarProjectGroupingMode = "repository";
             timestampFormat = "24-hour";
             wordWrap = true;
+            mathRenderingEnabled = true;
+
+            usageLimitsShowUsed = true;
+            confirmTerminalClose = false;
+            persistComposerContextStrip = true;
+            boringSidebarEnabled = true;
+            sidebarWorkingShelfEnabled = false;
+            threadPopoutWindowsEnabled = true;
+            threadDetailsItems = {
+              tasks = true;
+              context = true;
+              machineLoad = true;
+              servers = false;
+            };
+
+            browserRecordingShowKeyPresses = true;
+            browserRecordingShowMousePresses = true;
+            browserSearchEngine = "custom";
+            browserCustomSearchUrl = "https://flashbang.tech/?q=%s";
+
+            snapShotEnabled = true;
+
           };
 
           userSettings = {
