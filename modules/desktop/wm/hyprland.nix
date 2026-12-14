@@ -40,7 +40,7 @@ desktop.mkDesktopModule {
 
     # Tools
     "nh"
-    "grimblast"
+    "hyprscreenshot"
     "nmgui"
     "motrix"
 
