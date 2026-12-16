@@ -91,7 +91,7 @@ in
               xorg = "DP-2";
               wayland = "DP-2";
             };
-            mode = "1920x1080";
+            mode = "1920x1080@144";
             pos = {
               x = 3640;
               y = 380;
