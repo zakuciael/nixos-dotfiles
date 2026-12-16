@@ -117,8 +117,9 @@ in
       };
 
       services = {
-        login.u2fAuth = false;
-        sudo.u2fAuth = true;
+        login.u2f.enable = false;
+        sudo.u2f.enable = true;
+        hyprlock.u2f.enable = true;
       };
     };
 
