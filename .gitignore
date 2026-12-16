@@ -5,7 +5,7 @@ hosts/**/.decrypted~secrets.yaml
 .envrc
 result
 
-# Agent hygiene
+# agent-hygiene
 .scratch/
 .agent/
 .claude/
@@ -30,3 +30,4 @@ GEMINI.md
 **/GLOSSARY.md
 **/GEMINI.md
 **/.cursorrules
+# end agent-hygiene
