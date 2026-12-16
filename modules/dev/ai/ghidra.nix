@@ -14,10 +14,19 @@ let
     types
     ;
   cfg = config.modules.dev.ai.ghidra;
+  configHome = config.home-manager.users.${username}.xdg.configHome;
+  version = pkgs.ghidra-bin.version;
+  profileDir = "ghidra/ghidra_${version}_PUBLIC";
 in
 {
   options.modules.dev.ai.ghidra = {
     enable = mkEnableOption "the Ghidra MCP bridge for AI clients";
+
+    enablePlugin = mkOption {
+      type = types.bool;
+      default = true;
+      description = "Install and enable GhidraMCP in the project window with Unix sockets only. Disabling this option leaves existing preferences unchanged.";
+    };
 
     headless = {
       enable = mkOption {
@@ -35,6 +44,18 @@ in
         pkgs.ghidra-mcp-server
       ]
       ++ lib.optional cfg.headless.enable pkgs.ghidra-mcp-headless;
+
+      xdg.configFile."${profileDir}/Extensions/GhidraMCP" = mkIf cfg.enablePlugin {
+        source = pkgs.ghidra-mcp-extension;
+      };
+
+      home.activation.configureGhidraMcp = mkIf cfg.enablePlugin (
+        lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          run ${getExe pkgs.python3} ${./ghidra-frontend.py} \
+            ${lib.escapeShellArg "${configHome}/${profileDir}/FrontEndTool.xml"} \
+            ${version}
+        ''
+      );
 
       # Leave the URL unset so the bridge discovers both GUI and headless instances.
       programs.mcp.servers.ghidra = {
