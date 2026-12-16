@@ -1287,11 +1287,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795526505,
-        "narHash": "sha256-g+C/is+XexDvy1BwbvYgo5hMr+pSrN0q09EU/TLbB8o=",
+        "lastModified": 1796470377,
+        "narHash": "sha256-h6K6OW9odRtTEHyb1P4GGKsoHp0yY+8XFaLd3C4Hb90=",
         "owner": "DuskSystems",
         "repo": "nix-zed-extensions",
-        "rev": "0ca9e9c917b649b074080fec0247c00ee77dd3cd",
+        "rev": "32545a259f5428f7c4a73d65482a4082f72f9944",
         "type": "github"
       },
       "original": {
