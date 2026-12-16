@@ -187,6 +187,7 @@ in
         worktreesDirectory = "/run/media/${username}/Shared/Worktrees";
         environmentId = "0d3fe665-4642-4b93-846c-1ffd77aadfc9";
         ghidra.enable = true;
+        imhex.enable = true;
       };
       nostale = {
         enable = true;

@@ -16,8 +16,6 @@ lib.singleton (
     '';
   in
   {
-    imhex-mcp-server = final.callPackage ./mcp-server.nix { };
-
     imhex = prev.imhex.overrideAttrs (old: {
       patches = (old.patches or [ ]) ++ [ mcpPatch ];
 

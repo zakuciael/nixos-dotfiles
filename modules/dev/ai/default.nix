@@ -10,7 +10,6 @@ let
     mkEnableOption
     mkIf
     mkOption
-    getExe
     getExe'
     types
     ;
@@ -111,7 +110,6 @@ in
           skills
           postplan
           claude-real-video
-          imhex-mcp-server
         ];
 
         # Seed the local fallback directory for `linkT3Projects`.
@@ -196,9 +194,6 @@ in
         mcp = {
           enable = true;
           servers = {
-            imhex = {
-              command = getExe pkgs.imhex-mcp-server;
-            };
             crv = {
               command = getExe' pkgs.claude-real-video "crv-mcp";
             };
