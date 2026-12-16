@@ -116,6 +116,15 @@ in
         disable_loading_bar = false;
       };
 
+      # Native fprintd; pam_fprintd on this service would double-claim the reader.
+      auth = {
+        fingerprint = {
+          enabled = true;
+          ready_message = "Scan fingerprint to unlock";
+          present_message = "Scanning...";
+        };
+      };
+
       background =
         allLayouts
         |> map (layout: {
@@ -235,5 +244,5 @@ in
 
   fonts.packages = [ pkgs.source-code-pro ];
 
-  security.pam.services.hyprlock.u2fAuth = false;
+  security.pam.services.hyprlock.fprintAuth = false;
 }
