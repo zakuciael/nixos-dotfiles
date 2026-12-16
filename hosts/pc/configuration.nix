@@ -185,6 +185,7 @@ in
         skills = pkgs.ai-skills;
         projectsDirectory = "/run/media/${username}/Shared/Projects";
         worktreesDirectory = "/run/media/${username}/Shared/Worktrees";
+        environmentId = "0d3fe665-4642-4b93-846c-1ffd77aadfc9";
       };
       nostale = {
         enable = true;

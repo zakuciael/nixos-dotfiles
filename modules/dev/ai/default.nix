@@ -90,6 +90,15 @@ in
         Absolute path used as t3code's worktrees directory (`worktreesDirectory`).
       '';
     };
+
+    environmentId = mkOption {
+      type = types.str;
+      example = "0d3fe665-4642-4b93-846c-1ffd77aadfc9";
+      description = ''
+        This machine's t3code environment, as stored in
+        `~/.t3/userdata/environment-id`.
+      '';
+    };
   };
 
   config = mkIf cfg.enable {
@@ -296,8 +305,8 @@ in
 
             snapShotEnabled = true;
 
-            # `environmentId` is machine-specific; left to the runtime file.
             readAloud = {
+              inherit (cfg) environmentId;
               provider = "local";
               model = "supertonic-3";
               voice = "M1";
@@ -503,10 +512,20 @@ in
               };
             };
             providerInstances = {
-              codex.enabled = true;
-              claudeAgent.enabled = true;
-              grok.enabled = false;
+              codex = {
+                driver = "codex";
+                enabled = true;
+              };
+              claudeAgent = {
+                driver = "claudeAgent";
+                enabled = true;
+              };
+              grok = {
+                driver = "grok";
+                enabled = false;
+              };
               cursor = {
+                driver = "cursor";
                 enabled = true;
                 config.binaryPath = "cursor-agent";
                 accentColor = "#dc2626";

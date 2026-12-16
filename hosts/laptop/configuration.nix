@@ -115,6 +115,7 @@ in
         skills = pkgs.ai-skills;
         projectsDirectory = "/run/media/${username}/Shared/Projects";
         worktreesDirectory = "/run/media/${username}/Shared/Worktrees";
+        environmentId = "a5660762-8622-4e61-8b85-821cbb396ca6";
       };
       tools.enable = true;
       kubernetes.enable = true;
