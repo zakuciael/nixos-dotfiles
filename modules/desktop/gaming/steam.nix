@@ -242,6 +242,9 @@ in
         };
       };
 
+      # systemd enters the working directory before running ExecStartPre.
+      systemd.user.services.steam-presence.serviceConfig.StateDirectory = "steam-presence";
+
       systemd.user.services."steam" = {
         description = "Steam";
         script =
