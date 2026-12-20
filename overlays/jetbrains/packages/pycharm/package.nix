@@ -15,16 +15,16 @@ let
   # update-script-start: urls
   urls = {
     x86_64-linux = {
-      url = "https://download.jetbrains.com/python/pycharm-2026.3.1.tar.gz";
-      hash = "sha256-f3UuActG8tYoSTebope1klTe/RPtCSugOOMGlsEKb8Q=";
+      url = "https://download.jetbrains.com/python/pycharm-2026.3.2.tar.gz";
+      hash = "sha256-lmqzaeZCbsniXAVYaz6F4wbuAoG/njuEL+zRomFZT/s=";
     };
     aarch64-linux = {
-      url = "https://download.jetbrains.com/python/pycharm-2026.3.1-aarch64.tar.gz";
-      hash = "sha256-FuuwVaDRuzqT9K8YfhbAS9otZ6EqPOWULoh7F91C1Yw=";
+      url = "https://download.jetbrains.com/python/pycharm-2026.3.2-aarch64.tar.gz";
+      hash = "sha256-EabgOEs4I0V4HmyMiwFGNeVbj1c+s4guJVFkVgAvlhg=";
     };
     aarch64-darwin = {
-      url = "https://download.jetbrains.com/python/pycharm-2026.3.1-aarch64.dmg";
-      hash = "sha256-UpdD1ld+OltofxbBJRwXyVV5YoPBJAxgoBtsu7SnWSU=";
+      url = "https://download.jetbrains.com/python/pycharm-2026.3.2-aarch64.dmg";
+      hash = "sha256-jAJM1AjDe20pIVRxZeksc0yWHcSThZk4N5HjuNZJcxk=";
     };
   };
   # update-script-end: urls
@@ -38,8 +38,8 @@ jetbrains.mkJetBrainsProduct {
   product = "PyCharm";
 
   # update-script-start: version
-  version = "2026.3.1";
-  buildNumber = "263.8311.194";
+  version = "2026.3.2";
+  buildNumber = "263.9005.85";
   # update-script-end: version
 
   src = fetchurl (urls.${system} or (throw "Unsupported system: ${system}"));

@@ -13,16 +13,16 @@ let
   # update-script-start: urls
   urls = {
     x86_64-linux = {
-      url = "https://download.jetbrains.com/datagrip/datagrip-2026.3.1.tar.gz";
-      hash = "sha256-hOxcZCX26GApTyeMZAmwqtOrsZDRq1Y7DFqDuZmYPCc=";
+      url = "https://download.jetbrains.com/datagrip/datagrip-2026.3.2.tar.gz";
+      hash = "sha256-Ba23J6jo/A7XRsDimRUAvDLvKNUmoFAYEK6E2PI+mT4=";
     };
     aarch64-linux = {
-      url = "https://download.jetbrains.com/datagrip/datagrip-2026.3.1-aarch64.tar.gz";
-      hash = "sha256-0RZnA6iwrb9RikJEwTA/E+Zi5ty3IbbEMXdj1htJVSw=";
+      url = "https://download.jetbrains.com/datagrip/datagrip-2026.3.2-aarch64.tar.gz";
+      hash = "sha256-LKXUlCUl2tM6rZ3ZxGPziJW0zWLyPTZZ8S+ri04knPY=";
     };
     aarch64-darwin = {
-      url = "https://download.jetbrains.com/datagrip/datagrip-2026.3.1-aarch64.dmg";
-      hash = "sha256-fa9JUGjHRdQj319V2mntixlzTX6ptrMuS0tRuOeF/FM=";
+      url = "https://download.jetbrains.com/datagrip/datagrip-2026.3.2-aarch64.dmg";
+      hash = "sha256-m9phfhFi9zS59ezFxg6okBTc+dJhhE+MOnbuZngyDQI=";
     };
   };
   # update-script-end: urls
@@ -36,8 +36,8 @@ jetbrains.mkJetBrainsProduct {
   product = "DataGrip";
 
   # update-script-start: version
-  version = "2026.3.1";
-  buildNumber = "263.8311.197";
+  version = "2026.3.2";
+  buildNumber = "263.9005.88";
   # update-script-end: version
 
   src = fetchurl (urls.${system} or (throw "Unsupported system: ${system}"));

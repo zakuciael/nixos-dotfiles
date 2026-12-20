@@ -14,16 +14,16 @@ let
   # update-script-start: urls
   urls = {
     x86_64-linux = {
-      url = "https://download.jetbrains.com/webide/PhpStorm-2026.3.1.tar.gz";
-      hash = "sha256-RSkhDKBww/bJSlijqSK1xBqtfw6F5KGl+5xbtYCntXA=";
+      url = "https://download.jetbrains.com/webide/PhpStorm-2026.3.2.tar.gz";
+      hash = "sha256-1u9kbBP+2mKR+OENxP2RJpUcGmYQYxkbxmzxiRPPo+0=";
     };
     aarch64-linux = {
-      url = "https://download.jetbrains.com/webide/PhpStorm-2026.3.1-aarch64.tar.gz";
-      hash = "sha256-VMzCjStPng6sN1qeKd2wCc/xF7SRMq26iAi6HT4Q3PA=";
+      url = "https://download.jetbrains.com/webide/PhpStorm-2026.3.2-aarch64.tar.gz";
+      hash = "sha256-r2JCAdw6WbOOniQ7uHVcDV8tJw/ajfchlv8i3lkHM9s=";
     };
     aarch64-darwin = {
-      url = "https://download.jetbrains.com/webide/PhpStorm-2026.3.1-aarch64.dmg";
-      hash = "sha256-86V7b8g+6FpcikuBKC8Lf/Uw/ZtydezXpYO1Bg43zE8=";
+      url = "https://download.jetbrains.com/webide/PhpStorm-2026.3.2-aarch64.dmg";
+      hash = "sha256-cGdoBouvLhPfx1p0QIoFSHNMUwWkAql44IdF37P2Ezw=";
     };
   };
   # update-script-end: urls
@@ -37,8 +37,8 @@ jetbrains.mkJetBrainsProduct {
   product = "PhpStorm";
 
   # update-script-start: version
-  version = "2026.3.1";
-  buildNumber = "263.8311.189";
+  version = "2026.3.2";
+  buildNumber = "263.9005.83";
   # update-script-end: version
 
   src = fetchurl (urls.${system} or (throw "Unsupported system: ${system}"));
