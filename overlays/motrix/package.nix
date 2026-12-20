@@ -20,7 +20,7 @@
 
 let
   pname = "motrix";
-  version = "2.5.2";
+  version = "2.7.1";
 
   # Upstream currently pins Electron 45.x; nixpkgs for this flake provides 44.x.
   # Match the AUR packaging approach and rebuild native modules against system Electron.
@@ -40,17 +40,17 @@ let
     owner = "agalwood";
     repo = "Motrix";
     tag = "v${version}";
-    hash = "sha256-2+HjZqDOKqj7FOOWgAx014Zg55sFbjkrZYmHdVQMfck=";
+    hash = "sha256-rrNknMi7LXFDg2aTL6rS+yn5Ypi91crXY6PmQluEQ7A=";
   };
 
   # Pinned by scripts/engine.lock.json for this Motrix release.
-  engineVersion = "1.37.0-motrix.27";
+  engineVersion = "1.37.0-motrix.28";
   engine = fetchurl {
     url = "https://github.com/motrixapp/aria2/releases/download/v${engineVersion}/aria2c-${engineVersion}-linux-${electronArch}.tar.gz";
     hash =
       {
-        x64 = "sha256-IoRV8n2CGuRcB/g0G0XDlrH7Ji/RMiejPtuZbPWufdo=";
-        arm64 = "sha256-tImYCU2DZig9OslBJM0ReLMi6sUojNPPYbxHSXbDAhk=";
+        x64 = "sha256-t6FeNTCeWbJqTTbdjTXSHatAf0peW7xVJU3b4nafw+k=";
+        arm64 = "sha256-K2cml0DuYbhqFPWuwhuFAko9T+VDVJzHdKzNXFIyL9g=";
       }
       .${electronArch};
   };
@@ -123,7 +123,7 @@ stdenv.mkDerivation (finalAttrs: {
     inherit (finalAttrs) pname version src;
     inherit pnpm;
     fetcherVersion = 4;
-    hash = "sha256-NQCwD6KDSolWPXOrwYz2mk/2uEyCUFY4WLsLPLY2SOE=";
+    hash = "sha256-nq0yHc/+yjlgfakcHu42EpbrTdRWQFEVA/0as2DP1Bc=";
   };
 
   nativeBuildInputs = [
