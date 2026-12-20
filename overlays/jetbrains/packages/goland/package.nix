@@ -14,16 +14,16 @@ let
   # update-script-start: urls
   urls = {
     x86_64-linux = {
-      url = "https://download.jetbrains.com/go/goland-2026.3.1.tar.gz";
-      hash = "sha256-r9ucuzfmfPI0/1TyAt3mxXVZBGa8dens2vFubXKkYN0=";
+      url = "https://download.jetbrains.com/go/goland-2026.3.2.tar.gz";
+      hash = "sha256-Sb4N5hkWjAD1Uwz6MfmcdX4W1DRN+fv7TBzcZJkBo9M=";
     };
     aarch64-linux = {
-      url = "https://download.jetbrains.com/go/goland-2026.3.1-aarch64.tar.gz";
-      hash = "sha256-bdLzQS3mOFNjl8IGJXUm6aOwJjRNMAzOAMdbihKtt98=";
+      url = "https://download.jetbrains.com/go/goland-2026.3.2-aarch64.tar.gz";
+      hash = "sha256-fjASEadPNu72Q0w9bkpcHLjD3a45Qb/94qbXtRo1M2o=";
     };
     aarch64-darwin = {
-      url = "https://download.jetbrains.com/go/goland-2026.3.1-aarch64.dmg";
-      hash = "sha256-NS/MBPSP8CxVUTXqqzAsDJM6aKn7fItcBQopUF21AmI=";
+      url = "https://download.jetbrains.com/go/goland-2026.3.2-aarch64.dmg";
+      hash = "sha256-lAwKFgyrOpuL4hwcabtIe2eUnXBMFo4zBjB4EdRR1jM=";
     };
   };
   # update-script-end: urls
@@ -37,8 +37,8 @@ in
   product = "Goland";
 
   # update-script-start: version
-  version = "2026.3.1";
-  buildNumber = "263.8311.214";
+  version = "2026.3.2";
+  buildNumber = "263.9005.82";
   # update-script-end: version
 
   src = fetchurl (urls.${system} or (throw "Unsupported system: ${system}"));

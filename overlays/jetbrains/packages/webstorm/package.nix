@@ -14,16 +14,16 @@ let
   # update-script-start: urls
   urls = {
     x86_64-linux = {
-      url = "https://download.jetbrains.com/webstorm/WebStorm-2026.3.1.tar.gz";
-      hash = "sha256-XnH5KLhgYZZWn6lDiNzMXouKwLYbU0RzuM4X73deXbE=";
+      url = "https://download.jetbrains.com/webstorm/WebStorm-2026.3.2.tar.gz";
+      hash = "sha256-OuPdWHrbqPHEDyNN7JLGAUZIrVtv2i7buvg7ZT4sfpk=";
     };
     aarch64-linux = {
-      url = "https://download.jetbrains.com/webstorm/WebStorm-2026.3.1-aarch64.tar.gz";
-      hash = "sha256-ORb0v8m1SRQh+IPsW/ZFGxyo2n71Y6i4Ev+3CmtmdhU=";
+      url = "https://download.jetbrains.com/webstorm/WebStorm-2026.3.2-aarch64.tar.gz";
+      hash = "sha256-h9Nrehrw6zLyei5RRc4ipcl6nDec/9EybtVuVdKiWZc=";
     };
     aarch64-darwin = {
-      url = "https://download.jetbrains.com/webstorm/WebStorm-2026.3.1-aarch64.dmg";
-      hash = "sha256-lDQ+vRfjAQmbPT6PZwXrLkgtqVVikFUZTFCdEhd6gXo=";
+      url = "https://download.jetbrains.com/webstorm/WebStorm-2026.3.2-aarch64.dmg";
+      hash = "sha256-k6L8V2K7zayDnoPvm9X9fXoh0+4gPczqZXZQnGu9vLI=";
     };
   };
   # update-script-end: urls
@@ -37,8 +37,8 @@ jetbrains.mkJetBrainsProduct {
   product = "WebStorm";
 
   # update-script-start: version
-  version = "2026.3.1";
-  buildNumber = "263.8311.213";
+  version = "2026.3.2";
+  buildNumber = "263.9005.87";
   # update-script-end: version
 
   src = fetchurl (urls.${system} or (throw "Unsupported system: ${system}"));

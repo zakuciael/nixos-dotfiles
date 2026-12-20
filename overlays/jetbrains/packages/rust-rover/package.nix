@@ -19,16 +19,16 @@ let
   # update-script-start: urls
   urls = {
     x86_64-linux = {
-      url = "https://download.jetbrains.com/rustrover/RustRover-2026.3.2.tar.gz";
-      hash = "sha256-ataH1iCkiaanze1w8DWBGJZ5YCjgNaBVnCPnMOnhKAw=";
+      url = "https://download.jetbrains.com/rustrover/RustRover-2026.3.3.tar.gz";
+      hash = "sha256-WNL3M5/N8V1aP+RkGTZKrfeBLpUae4gizKBHs278B5I=";
     };
     aarch64-linux = {
-      url = "https://download.jetbrains.com/rustrover/RustRover-2026.3.2-aarch64.tar.gz";
-      hash = "sha256-5AMzj22dD0QIR5vRg3r3lHsYqMDh9qBtDbRSBPap8To=";
+      url = "https://download.jetbrains.com/rustrover/RustRover-2026.3.3-aarch64.tar.gz";
+      hash = "sha256-mBN2oO5V+iilessVaCNx3bG01EOtdXEmLMp1I1I5bBc=";
     };
     aarch64-darwin = {
-      url = "https://download.jetbrains.com/rustrover/RustRover-2026.3.2-aarch64.dmg";
-      hash = "sha256-AABOROtuGIiMdaBWmKHJG/S2dQVoeqqUdWNLBdYiixw=";
+      url = "https://download.jetbrains.com/rustrover/RustRover-2026.3.3-aarch64.dmg";
+      hash = "sha256-LeCZ8KsIWunOAwb2kPq9ZiXLrF8LbBTpRZaWNOKX/rw=";
     };
   };
   # update-script-end: urls
@@ -42,8 +42,8 @@ jetbrains.mkJetBrainsProduct {
   product = "RustRover";
 
   # update-script-start: version
-  version = "2026.3.2";
-  buildNumber = "263.8311.220";
+  version = "2026.3.3";
+  buildNumber = "263.9005.96";
   # update-script-end: version
 
   src = fetchurl (urls.${system} or (throw "Unsupported system: ${system}"));
