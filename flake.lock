@@ -56,11 +56,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793304786,
-        "narHash": "sha256-HMXyP3zTt94YUh4gsW/vcJkEmO5RIUKrO7COuM9TzpE=",
+        "lastModified": 1797707654,
+        "narHash": "sha256-uDitgEwsPO1htRKjWIfjwAzRAoCRepXzUB4bIwlMVo4=",
         "owner": "ChrisDKN",
         "repo": "Amethyst-Mod-Manager",
-        "rev": "c25cffff2585a5615433c5dc96d0be47d9a68bb9",
+        "rev": "19560ed3311e541ab29e483a7589662a2bbc3698",
         "type": "github"
       },
       "original": {
