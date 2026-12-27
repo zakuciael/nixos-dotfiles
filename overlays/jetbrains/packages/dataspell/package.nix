@@ -16,16 +16,16 @@ let
   # update-script-start: urls
   urls = {
     x86_64-linux = {
-      url = "https://download.jetbrains.com/python/dataspell-2026.1.3.2.tar.gz";
-      hash = "sha256-ZRqP9AysRObwPiV2KSWNTkhL8euljAwMgu250OOBJ2A=";
+      url = "https://download.jetbrains.com/python/dataspell-2026.1.3.3.tar.gz";
+      hash = "sha256-sYJep0QZTu8cVQ494eoZZHyVtB+oceDHrup87JOfrWY=";
     };
     aarch64-linux = {
-      url = "https://download.jetbrains.com/python/dataspell-2026.1.3.2-aarch64.tar.gz";
-      hash = "sha256-8m5ehP3zKgv5katLYxg8GixjEpQaA3PnXIHw6dEYygs=";
+      url = "https://download.jetbrains.com/python/dataspell-2026.1.3.3-aarch64.tar.gz";
+      hash = "sha256-ZfvkrmEV0XATc8xz+PxibO4e0VFiQCWOTCvLfjNlOB0=";
     };
     aarch64-darwin = {
-      url = "https://download.jetbrains.com/python/dataspell-2026.1.3.2-aarch64.dmg";
-      hash = "sha256-+NyW4a1ANSGfoxlfLGM65rLDXMqGdTcfk8g2VeJvFZ4=";
+      url = "https://download.jetbrains.com/python/dataspell-2026.1.3.3-aarch64.dmg";
+      hash = "sha256-HpXdNyWGnkSX8fZnrRpdV1kghxzGTbLXI7WBH9xb2Vs=";
     };
   };
   # update-script-end: urls
@@ -39,8 +39,8 @@ jetbrains.mkJetBrainsProduct {
   product = "DataSpell";
 
   # update-script-start: version
-  version = "2026.1.3.2";
-  buildNumber = "261.27258.166";
+  version = "2026.1.3.3";
+  buildNumber = "261.27258.215";
   # update-script-end: version
 
   src = fetchurl (urls.${system} or (throw "Unsupported system: ${system}"));
