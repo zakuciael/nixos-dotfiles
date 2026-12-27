@@ -14,16 +14,16 @@ let
   # update-script-start: urls
   urls = {
     x86_64-linux = {
-      url = "https://download.jetbrains.com/ruby/RubyMine-2026.3.1.tar.gz";
-      hash = "sha256-5Xqbgkt4dv+AAkNV/zFlxTVEBkfKPMJWklFf2FczJ6E=";
+      url = "https://download.jetbrains.com/ruby/RubyMine-2026.3.2.1.tar.gz";
+      hash = "sha256-Cy6Lv6oTTot9VrWFo//h9SxeBYLGgLPneQHiiQu5LE8=";
     };
     aarch64-linux = {
-      url = "https://download.jetbrains.com/ruby/RubyMine-2026.3.1-aarch64.tar.gz";
-      hash = "sha256-dWWhe2f2uqjQCfakKcQKMIeZPGuw//dbQQ0/x3ui+bw=";
+      url = "https://download.jetbrains.com/ruby/RubyMine-2026.3.2.1-aarch64.tar.gz";
+      hash = "sha256-hLW4bL/NUw6UvpRHJbA5IJyx0cQvHQS6OQgAAYBZQE0=";
     };
     aarch64-darwin = {
-      url = "https://download.jetbrains.com/ruby/RubyMine-2026.3.1-aarch64.dmg";
-      hash = "sha256-SAD4T7vceN4zcebdplEmcDkG3FksWqqo1U3biKC8fvY=";
+      url = "https://download.jetbrains.com/ruby/RubyMine-2026.3.2.1-aarch64.dmg";
+      hash = "sha256-JQqDOZPOeFYr1NllgfR5L54Z2xQpiVNMzQhNNDh2UpI=";
     };
   };
   # update-script-end: urls
@@ -37,8 +37,8 @@ jetbrains.mkJetBrainsProduct {
   product = "RubyMine";
 
   # update-script-start: version
-  version = "2026.3.1";
-  buildNumber = "263.8311.191";
+  version = "2026.3.2.1";
+  buildNumber = "263.9005.129";
   # update-script-end: version
 
   src = fetchurl (urls.${system} or (throw "Unsupported system: ${system}"));
